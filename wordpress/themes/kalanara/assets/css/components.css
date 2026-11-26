@@ -175,6 +175,7 @@
   .nav-toggle { display: none; }
   .site-nav {
     position: static;
+    z-index: auto;           /* the mobile z-index: -1 would hide the links behind the header */
     display: flex;
     align-items: center;
     gap: var(--space-xl);

@@ -91,7 +91,7 @@
 .room-grid { display: grid; gap: var(--space-l); }
 @media (min-width: 40em) { .room-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 64em) { .room-grid { grid-template-columns: repeat(3, 1fr); } }
-.section-foot { margin-top: var(--space-xl); text-align: center; }
+.section-foot { max-width: none; margin-top: var(--space-xl); text-align: center; }
 
 /* ---------- Facilities ---------- */
 .facility-grid {
@@ -139,8 +139,11 @@
 .offer__terms { font-size: var(--step--1); color: var(--muted); }
 @media (min-width: 56em) {
   .offer-grid { grid-template-columns: 1fr 1fr; }
-  .offer { grid-template-columns: 1fr 1fr; }
-  .offer img { height: 100%; aspect-ratio: auto; }
+  /* height: 0 + min-height: 100%: the photo fills the card's height but doesn't set it,
+     so the card is as tall as its text (WordPress's width/height attributes would
+     otherwise make it as tall as the original photo). */
+  .offer { grid-template-columns: 2fr 3fr; min-height: 17rem; }
+  .offer img { height: 0; min-height: 100%; aspect-ratio: auto; }
 }
 
 /* ---------- Testimonials ---------- */

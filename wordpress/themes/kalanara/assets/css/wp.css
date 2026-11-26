@@ -33,6 +33,7 @@
 /* Buttons from the block editor look like the prototype's buttons.
    Two classes (higher specificity) beat WordPress's default button styles. */
 .wp-block-buttons { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.wp-block-buttons.section-foot { justify-content: center; }
 .wp-block-button .wp-block-button__link {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 0.75rem 1.75rem;
