@@ -68,7 +68,7 @@
           <button class="btn btn--primary booking-bar__submit" type="submit">Update search</button>
           <p class="booking-bar__error" role="alert" data-booking-error></p>
         </form>
-        <p class="notice-inline">Prototype: rooms are filtered by guest capacity. Live availability for your dates is added when the reservation system is connected.</p>
+        <p class="notice-inline" data-live-status aria-live="polite">Choose your dates to see live availability and prices.</p>
       </aside>
 
       <section aria-labelledby="results-title">
@@ -96,8 +96,9 @@
               <ul class="room-card__meta" aria-label="Room details"><li>32 m²</li><li>Up to 2 guests</li><li>1 king or 2 twin beds</li></ul>
               <p class="room-card__desc">Our calm, well-proportioned standard: a generous bed, a proper desk and a rain shower.</p>
               <ul class="chips" aria-label="Highlights"><li>City view</li><li>Rain shower</li><li>Work desk</li></ul>
+              <p class="room-card__availability" data-availability hidden></p>
               <p class="room-card__price">From <strong>IDR 1,450,000</strong> per night <span class="room-card__total" data-total></span></p>
-              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/deluxe-room.html#book" data-room-link>Book this room</a></p>
+              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/deluxe-room.html#book" data-room-link data-book-link>Book this room</a></p>
             </div>
           </article>
           <article class="room-card" data-room data-slug="executive-suite" data-order="2" data-price="2600000" data-capacity="2" data-size="48">
@@ -109,8 +110,9 @@
               <ul class="room-card__meta" aria-label="Room details"><li>48 m²</li><li>Up to 2 guests</li><li>1 king bed</li></ul>
               <p class="room-card__desc">A separate lounge with sofa and writing desk, a deep bathtub and skyline views.</p>
               <ul class="chips" aria-label="Highlights"><li>Separate lounge</li><li>Bathtub</li><li>Skyline view</li></ul>
+              <p class="room-card__availability" data-availability hidden></p>
               <p class="room-card__price">From <strong>IDR 2,600,000</strong> per night <span class="room-card__total" data-total></span></p>
-              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/executive-suite.html#book" data-room-link>Book this room</a></p>
+              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/executive-suite.html#book" data-room-link data-book-link>Book this room</a></p>
             </div>
           </article>
           <article class="room-card" data-room data-slug="family-suite" data-order="3" data-price="3200000" data-capacity="4" data-size="62">
@@ -122,8 +124,9 @@
               <ul class="room-card__meta" aria-label="Room details"><li>62 m²</li><li>Up to 4 guests</li><li>1 king + 2 single beds</li></ul>
               <p class="room-card__desc">Two connecting rooms and two bathrooms, so everyone gets space and a good night&#x27;s sleep.</p>
               <ul class="chips" aria-label="Highlights"><li>Connecting rooms</li><li>2 bathrooms</li><li>Kids&#x27; kit</li></ul>
+              <p class="room-card__availability" data-availability hidden></p>
               <p class="room-card__price">From <strong>IDR 3,200,000</strong> per night <span class="room-card__total" data-total></span></p>
-              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/family-suite.html#book" data-room-link>Book this room</a></p>
+              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/family-suite.html#book" data-room-link data-book-link>Book this room</a></p>
             </div>
           </article>
           <article class="room-card" data-room data-slug="presidential-suite" data-order="4" data-price="9500000" data-capacity="4" data-size="120">
@@ -135,15 +138,16 @@
               <ul class="room-card__meta" aria-label="Room details"><li>120 m²</li><li>Up to 4 guests</li><li>2 king beds</li></ul>
               <p class="room-card__desc">The top floor: two bedrooms, a dining room, a private terrace and a dedicated butler.</p>
               <ul class="chips" aria-label="Highlights"><li>Private terrace</li><li>Butler service</li><li>Airport transfers</li></ul>
+              <p class="room-card__availability" data-availability hidden></p>
               <p class="room-card__price">From <strong>IDR 9,500,000</strong> per night <span class="room-card__total" data-total></span></p>
-              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/presidential-suite.html#book" data-room-link>Book this room</a></p>
+              <p class="room-card__actions"><a class="btn btn--primary" href="rooms/presidential-suite.html#book" data-room-link data-book-link>Book this room</a></p>
             </div>
           </article>
         </div>
 
         <div class="empty-state" data-empty hidden>
-          <h3>No single room type fits that many guests</h3>
-          <p>Try adding another room, or contact us about group bookings.</p>
+          <h3>Nothing available for that search</h3>
+          <p>Try different dates or add another room, or contact us about group bookings.</p>
           <a class="btn btn--outline" href="contact.html">Contact us</a>
         </div>
       </section>
@@ -169,6 +173,7 @@
             <li><a href="tel:+62215550199">+62 21 555 0199</a> (fictional)</li>
             <li><a href="mailto:stay@example.com">stay@example.com</a></li>
             <li><a href="contact.html">Contact form</a></li>
+            <li><a href="confirmation.html">Find my booking</a></li>
           </ul>
         </div>
         <div>

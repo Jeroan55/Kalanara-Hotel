@@ -46,7 +46,23 @@ docker compose exec api python -m app.seed     # load demo room types and 48 roo
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 
 ## 8. API documentation
-_TODO: Swagger UI will be available at `/api/docs` (Phase 3)_
+Interactive documentation (Swagger UI): http://localhost:8000/api/docs
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | Public | API and database status |
+| GET | `/api/rooms` | Public | List room types with amenities and prices |
+| GET | `/api/rooms/{id or slug}` | Public | One room type |
+| GET | `/api/availability?check_in=&check_out=&guests=&rooms=&room_type=` | Public | Free rooms and total price for a stay |
+| POST | `/api/reservations` | Public | Request a reservation (status `pending`) |
+| GET | `/api/reservations/lookup?reference=&email=` | Public | Find a booking by reference and email |
+
+Staff endpoints (room management, reservation list and status changes) arrive in Phase 5 behind authentication.
+
+All errors share one format:
+```json
+{"error": {"code": "not_available", "message": "Sorry, there aren't enough Deluxe Rooms left for those dates.", "details": []}}
+```
 
 ## 9. Screenshots
 _TODO (Phase 9)_

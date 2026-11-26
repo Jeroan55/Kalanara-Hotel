@@ -8,11 +8,16 @@ behind in your development database. Requires the migrations to have been
 applied (`alembic upgrade head`).
 """
 from collections.abc import Iterator
+from decimal import Decimal
+from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.database.session import engine
+from app.database.session import engine, get_db
+from app.main import app
+from app.models import Amenity, Room, RoomStatus, RoomType
 
 
 @pytest.fixture
@@ -28,3 +33,36 @@ def db() -> Iterator[Session]:
         session.close()
         outer.rollback()
         connection.close()
+
+
+@pytest.fixture
+def client(db: Session) -> Iterator[TestClient]:
+    """An HTTP test client whose requests use the rolled-back `db` session,
+    so API tests never leave data behind either."""
+    app.dependency_overrides[get_db] = lambda: db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def small_hotel(db: Session) -> RoomType:
+    """A private test room type with 2 sellable rooms and 1 under maintenance.
+    Independent of the seeded demo data, so results are predictable."""
+    tag = uuid4().hex[:6]
+    room_type = RoomType(
+        slug=f"test-loft-{tag}", name=f"Test Loft {tag}", description="For tests",
+        capacity=2, bed_configuration="1 king bed",
+        room_size_sqm=Decimal("30"), base_price=Decimal("1000000"),
+    )
+    room_type.amenities = [Amenity(name=f"Test amenity {tag}")]
+    room_type.rooms = [
+        Room(room_number=f"A{tag[:4]}", floor=1, status=RoomStatus.AVAILABLE),
+        Room(room_number=f"B{tag[:4]}", floor=1, status=RoomStatus.AVAILABLE),
+        Room(room_number=f"M{tag[:4]}", floor=1, status=RoomStatus.MAINTENANCE),
+    ]
+    db.add(room_type)
+    db.flush()
+    return room_type

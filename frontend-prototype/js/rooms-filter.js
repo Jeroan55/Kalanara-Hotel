@@ -1,12 +1,14 @@
 /* =========================================================
-   Rooms listing: filter by guests/rooms, sort, and show the
-   total price for the searched dates.
+   Rooms listing: live availability, prices and sorting.
    File: frontend-prototype/js/rooms-filter.js
 
-   Prototype note: this filters by CAPACITY only. Real date-based
-   availability comes from the FastAPI endpoint
-   GET /api/availability in Phase 4, which replaces this logic.
+   With dates in the URL, the page asks the API which room types are
+   free and what the stay costs. Without dates, or if the API can't be
+   reached, it falls back to filtering by guest capacity, so the page
+   is always usable.
    ========================================================= */
+import { api } from "./api.js";
+import { formatMoney, formatShortDate, plural, readStay } from "./format.js";
 
 const list = document.querySelector("[data-room-list]");
 
@@ -15,76 +17,140 @@ if (list) {
   const summary = document.querySelector("[data-results-summary]");
   const emptyState = document.querySelector("[data-empty]");
   const sortSelect = document.querySelector("#sort");
-  const params = new URLSearchParams(window.location.search);
+  const liveStatus = document.querySelector("[data-live-status]");
+  const stay = readStay();
 
-  const money = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-  const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  keepSearchOnRoomLinks();
+  sortSelect?.addEventListener("change", sortCards);
 
-  /* ----- Read the search from the URL (untrusted: validate everything) ----- */
-  const toInt = (value, min, max) => {
-    const n = Number.parseInt(value, 10);
-    return Number.isInteger(n) && n >= min && n <= max ? n : null;
-  };
-  const toDate = (value) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return null;
-    const [y, m, d] = value.split("-").map(Number);
-    return new Date(y, m - 1, d);
-  };
+  if (stay.checkIn) {
+    loadLiveAvailability();
+  } else {
+    applyCapacityFilter();
+  }
 
-  const guests = toInt(params.get("guests"), 1, 16);
-  const rooms = toInt(params.get("rooms"), 1, 4) ?? 1;
-  const checkIn = toDate(params.get("check_in"));
-  const checkOut = toDate(params.get("check_out"));
-  const nights = checkIn && checkOut && checkOut > checkIn
-    ? Math.round((checkOut - checkIn) / 86_400_000)
-    : null;
-  const highlight = params.get("room_type");
-
-  /* ----- Filter and price ----- */
-  let visible = 0;
-  cards.forEach((card) => {
-    const capacity = Number(card.dataset.capacity);
-    const fits = guests === null || guests <= capacity * rooms;
-    card.hidden = !fits;
-    if (fits) visible += 1;
-
-    const total = card.querySelector("[data-total]");
-    if (total) {
-      total.textContent = nights
-        ? `IDR ${money.format(Number(card.dataset.price) * nights * rooms)} total · ${nights} night${nights > 1 ? "s" : ""}${rooms > 1 ? ` × ${rooms} rooms` : ""}`
-        : "";
-    }
-
-    card.classList.toggle("is-highlighted", fits && card.dataset.slug === highlight);
-
-    // Keep the search on links to the room page, so its form is pre-filled
-    if (window.location.search) {
-      card.querySelectorAll("[data-room-link]").forEach((link) => {
-        const url = new URL(link.getAttribute("href"), window.location.href);
-        url.search = window.location.search;
-        link.href = url.href;
+  /* ---------- live mode ---------- */
+  async function loadLiveAvailability() {
+    list.setAttribute("aria-busy", "true");
+    summary.textContent = "Checking live availability…";
+    try {
+      const data = await api.availability({
+        check_in: stay.checkIn, check_out: stay.checkOut,
+        guests: stay.guests ?? 2, rooms: stay.rooms,
       });
+      renderLive(data);
+    } catch (err) {
+      applyCapacityFilter();
+      setLiveStatus(`Live availability couldn't be loaded: ${err.message} Showing standard rates instead.`, "warning");
+    } finally {
+      list.removeAttribute("aria-busy");
     }
-  });
+  }
 
-  /* ----- Summary line and empty state ----- */
-  const parts = [`${visible} room type${visible === 1 ? "" : "s"}`];
-  if (guests !== null) parts.push(`for ${guests} guest${guests > 1 ? "s" : ""} in ${rooms} room${rooms > 1 ? "s" : ""}`);
-  if (nights) parts.push(`· ${dateLabel.format(checkIn)} – ${dateLabel.format(checkOut)}`);
-  summary.textContent = parts.join(" ");
-  emptyState.hidden = visible > 0;
+  function renderLive(data) {
+    const results = new Map(data.results.map((r) => [r.room_type.slug, r]));
+    let bookable = 0;
 
-  /* ----- Sorting (re-orders the existing DOM nodes, nothing re-rendered) ----- */
-  const sorters = {
-    featured: (a, b) => a.dataset.order - b.dataset.order,
-    "price-asc": (a, b) => a.dataset.price - b.dataset.price,
-    "price-desc": (a, b) => b.dataset.price - a.dataset.price,
-    "size-desc": (a, b) => b.dataset.size - a.dataset.size,
-  };
-  sortSelect?.addEventListener("change", () => {
-    const compare = sorters[sortSelect.value] ?? sorters.featured;
-    [...cards].sort(compare).forEach((card) => list.append(card));
-  });
+    cards.forEach((card) => {
+      const result = results.get(card.dataset.slug);
+      card.hidden = !result; // a room type the hotel no longer sells
+      if (!result) return;
 
-  document.querySelector(".is-highlighted")?.scrollIntoView({ block: "center" });
+      const badge = card.querySelector("[data-availability]");
+      const book = card.querySelector("[data-book-link]");
+      card.dataset.bookable = result.bookable ? "1" : "0";
+      card.querySelector("[data-total]").textContent =
+        `${formatMoney(result.total_price)} total · ${plural(data.nights, "night")}` +
+        (data.rooms > 1 ? ` × ${data.rooms} rooms` : "");
+      badge.hidden = false;
+
+      if (result.bookable) {
+        bookable += 1;
+        const few = result.available_rooms <= 3;
+        badge.textContent = few ? `Only ${result.available_rooms} left for your dates` : "Available for your dates";
+        badge.className = `room-card__availability${few ? " is-low" : ""}`;
+        card.classList.remove("is-unavailable");
+        book.href = bookingUrl(card.dataset.slug, data);
+        book.removeAttribute("aria-disabled");
+        book.textContent = "Book this room";
+      } else {
+        badge.textContent = result.available_rooms < data.rooms
+          ? "Sold out for your dates"
+          : `Sleeps up to ${result.room_type.capacity} per room. Add a room to book.`;
+        badge.className = "room-card__availability is-none";
+        card.classList.add("is-unavailable");
+        book.removeAttribute("href"); // a link without href can't be clicked or focused
+        book.setAttribute("aria-disabled", "true");
+        book.textContent = "Not available";
+      }
+    });
+
+    summary.textContent =
+      `${bookable} of ${data.results.length} room types available · ` +
+      `${formatShortDate(data.check_in)} – ${formatShortDate(data.check_out)} · ${plural(data.guests, "guest")}`;
+    emptyState.hidden = bookable > 0;
+    setLiveStatus("Live availability and prices for your dates.", "ok");
+    sortCards();
+    highlightRequestedRoom();
+  }
+
+  function bookingUrl(slug, data) {
+    const params = new URLSearchParams({
+      room_type: slug, check_in: data.check_in, check_out: data.check_out,
+      guests: String(data.guests), rooms: String(data.rooms),
+    });
+    return `book.html?${params}`;
+  }
+
+  /* ---------- fallback mode (no dates, or API unavailable) ---------- */
+  function applyCapacityFilter() {
+    let visible = 0;
+    cards.forEach((card) => {
+      const fits = stay.guests === null || stay.guests <= Number(card.dataset.capacity) * stay.rooms;
+      card.hidden = !fits;
+      if (fits) visible += 1;
+      card.querySelector("[data-total]").textContent = stay.nights
+        ? `${formatMoney(Number(card.dataset.price) * stay.nights * stay.rooms)} total · ${plural(stay.nights, "night")}`
+        : "";
+    });
+    const parts = [plural(visible, "room type")];
+    if (stay.guests !== null) parts.push(`for ${plural(stay.guests, "guest")} in ${plural(stay.rooms, "room")}`);
+    summary.textContent = parts.join(" ");
+    emptyState.hidden = visible > 0;
+    highlightRequestedRoom();
+  }
+
+  /* ---------- shared ---------- */
+  function sortCards() {
+    const sorters = {
+      featured: (a, b) => a.dataset.order - b.dataset.order,
+      "price-asc": (a, b) => a.dataset.price - b.dataset.price,
+      "price-desc": (a, b) => b.dataset.price - a.dataset.price,
+      "size-desc": (a, b) => b.dataset.size - a.dataset.size,
+    };
+    const compare = sorters[sortSelect?.value] ?? sorters.featured;
+    // Bookable rooms always come first; then the chosen order
+    const rank = (card) => (card.dataset.bookable === "0" ? 1 : 0);
+    [...cards].sort((a, b) => rank(a) - rank(b) || compare(a, b)).forEach((card) => list.append(card));
+  }
+
+  function keepSearchOnRoomLinks() {
+    if (!window.location.search) return;
+    cards.forEach((card) => card.querySelectorAll("[data-room-link]").forEach((link) => {
+      const url = new URL(link.getAttribute("href"), window.location.href);
+      url.search = window.location.search;
+      link.href = url.href;
+    }));
+  }
+
+  function highlightRequestedRoom() {
+    cards.forEach((card) => card.classList.toggle("is-highlighted", !card.hidden && card.dataset.slug === stay.roomType));
+    document.querySelector(".is-highlighted")?.scrollIntoView({ block: "center" });
+  }
+
+  function setLiveStatus(text, tone) {
+    if (!liveStatus) return;
+    liveStatus.textContent = text;
+    liveStatus.dataset.tone = tone;
+  }
 }

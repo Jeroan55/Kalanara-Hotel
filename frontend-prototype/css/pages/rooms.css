@@ -162,3 +162,20 @@
   color: var(--ink);
 }
 .book-card__note { font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- Live availability (Phase 4) ---------- */
+.room-card__availability {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--success);
+  background: #eef5ef;
+}
+.room-card__availability.is-low { color: var(--brass-deep); background: #f6efe4; }
+.room-card__availability.is-none { color: var(--error); background: #fbeeec; }
+.room-card.is-unavailable .room-card__media img { filter: grayscale(0.7); opacity: 0.7; }
+.btn[aria-disabled="true"] { background: var(--stone); color: var(--muted); cursor: not-allowed; }
+.room-list[aria-busy="true"] { opacity: 0.55; transition: opacity var(--dur) var(--ease); }
+.notice-inline[data-tone="ok"] { border-left-color: var(--success); }
+.notice-inline[data-tone="warning"] { border-left-color: var(--error); color: var(--ink); }

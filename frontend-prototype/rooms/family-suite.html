@@ -86,13 +86,13 @@
         <aside class="book-card" id="book" aria-labelledby="book-title">
           <h2 class="book-card__title" id="book-title">Book this room</h2>
           <p class="book-card__price">From <strong>IDR 3,200,000</strong> per night, including breakfast</p>
-          <form class="booking-bar booking-bar--stacked" action="../rooms.html" method="get" novalidate data-booking-form>
+          <form class="booking-bar booking-bar--stacked" action="../book.html" method="get" novalidate data-booking-form>
           <input type="hidden" name="room_type" value="family-suite">
           <div class="booking-bar__field"><label for="check-in">Check in</label><input type="date" id="check-in" name="check_in" required></div>
           <div class="booking-bar__field"><label for="check-out">Check out</label><input type="date" id="check-out" name="check_out" required></div>
           <div class="booking-bar__field"><label for="guests">Guests</label><select id="guests" name="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option><option value="8">8 guests</option></select></div>
           <div class="booking-bar__field"><label for="rooms">Rooms</label><select id="rooms" name="rooms"><option value="1" selected>1 room</option><option value="2">2 rooms</option><option value="3">3 rooms</option><option value="4">4 rooms</option></select></div>
-          <button class="btn btn--primary booking-bar__submit" type="submit">Check availability</button>
+          <button class="btn btn--primary booking-bar__submit" type="submit">Continue to booking</button>
           <p class="booking-bar__error" role="alert" data-booking-error></p>
         </form>
           <p class="book-card__note">Demo site: no real reservations or payments are made.</p>
@@ -111,6 +111,7 @@
             <div class="room-card__body">
               <h3 class="room-card__title"><a href="../rooms/deluxe-room.html" data-room-link>Deluxe Room</a></h3>
               <ul class="room-card__meta" aria-label="Room details"><li>32 m²</li><li>Up to 2 guests</li><li>1 king or 2 twin beds</li></ul>
+              
               <p class="room-card__price">From <strong>IDR 1,450,000</strong> per night </p>
             </div>
           </article>
@@ -121,6 +122,7 @@
             <div class="room-card__body">
               <h3 class="room-card__title"><a href="../rooms/executive-suite.html" data-room-link>Executive Suite</a></h3>
               <ul class="room-card__meta" aria-label="Room details"><li>48 m²</li><li>Up to 2 guests</li><li>1 king bed</li></ul>
+              
               <p class="room-card__price">From <strong>IDR 2,600,000</strong> per night </p>
             </div>
           </article>
@@ -131,6 +133,7 @@
             <div class="room-card__body">
               <h3 class="room-card__title"><a href="../rooms/presidential-suite.html" data-room-link>Presidential Suite</a></h3>
               <ul class="room-card__meta" aria-label="Room details"><li>120 m²</li><li>Up to 4 guests</li><li>2 king beds</li></ul>
+              
               <p class="room-card__price">From <strong>IDR 9,500,000</strong> per night </p>
             </div>
           </article>
@@ -158,6 +161,7 @@
             <li><a href="tel:+62215550199">+62 21 555 0199</a> (fictional)</li>
             <li><a href="mailto:stay@example.com">stay@example.com</a></li>
             <li><a href="../contact.html">Contact form</a></li>
+            <li><a href="../confirmation.html">Find my booking</a></li>
           </ul>
         </div>
         <div>
