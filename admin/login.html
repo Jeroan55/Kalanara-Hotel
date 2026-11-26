@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Log in | Kalanara Staff</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+  <main class="login">
+    <div class="login__card">
+      <div class="login__brand"><strong>KALANARA</strong><span>Staff dashboard</span></div>
+      <h1 class="visually-hidden">Staff login</h1>
+      <p class="alert" role="alert" tabindex="-1" hidden data-login-alert></p>
+      <form class="form-grid" data-login-form novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn--primary" type="submit">Log in</button>
+      </form>
+      <p class="muted small">Demo dashboard for a fictional hotel. Staff accounts are created by an administrator.</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Guests | Kalanara Staff</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script type="module" src="js/guests.js"></script>
+</head>
+<body data-loading>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="sidebar__brand" href="index.html"><strong>KALANARA</strong><span>Staff dashboard</span></a>
+      <nav aria-label="Dashboard">
+        <ul class="nav">
+          <li><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Overview</a></li>
+          <li><a href="reservations.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Reservations</a></li>
+          <li><a href="rooms.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 20V8l9-5 9 5v12M9 20v-6h6v6"/></svg>Rooms</a></li>
+          <li><a href="guests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5.5-4.5-6.5"/></svg>Guests</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span class="muted small">Portfolio demo · fictional hotel and guests</span>
+        <div class="topbar__user">
+          <span data-user-name></span><span class="role" data-user-role></span>
+          <button class="btn btn--ghost btn--sm" type="button" data-logout>Log out</button>
+        </div>
+      </header>
+      <main class="content" id="content">
+        <div class="page-head">
+          <div><h1>Guests</h1><p>Guest records and their booking history.</p></div>
+        </div>
+        <form class="toolbar" data-search role="search">
+          <div class="field field--grow">
+            <label for="q">Search guests</label>
+            <input id="q" name="q" type="search" placeholder="Name, email or phone" maxlength="100" autocomplete="off">
+          </div>
+          <button class="btn btn--primary" type="submit">Search</button>
+        </form>
+        <div data-results aria-live="polite"></div>
+
+        <dialog class="modal" data-guest-dialog aria-labelledby="guest-title">
+          <div class="modal__head">
+            <h2 id="guest-title" data-guest-title>Guest</h2>
+            <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">✕</button>
+          </div>
+          <div class="modal__body" data-guest-body></div>
+        </dialog>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

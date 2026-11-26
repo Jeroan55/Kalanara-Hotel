@@ -42,6 +42,7 @@ docker compose exec api python -m app.create_admin                # first admin 
 - API health check: http://localhost:8000/api/health
 - API documentation (Swagger UI): http://localhost:8000/api/docs
 - Static website prototype: `cd frontend-prototype && python -m http.server 8080`, then http://localhost:8080
+- Staff dashboard: `cd admin && python -m http.server 8081`, then http://localhost:8081/login.html
 
 ## 7. Environment configuration
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.

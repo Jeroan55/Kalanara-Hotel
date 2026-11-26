@@ -32,9 +32,11 @@ Short records of decisions that shape the architecture. Each one states the cont
 - **Decision:** A short-lived JWT is stored in an `httpOnly; Secure; SameSite=Strict` cookie. All apps sit behind one domain via the reverse proxy. Passwords are hashed with Argon2 (or bcrypt).
 - **Trade-off:** Cookies need CSRF consideration. `SameSite=Strict` plus a same-origin check on state-changing requests covers this. A token in `localStorage` would be simpler but readable by any XSS.
 
-### ADR-007: Admin dashboard in vanilla JS + Bootstrap 5, no build step
-- **Decision:** Static HTML pages with ES modules, Bootstrap 5 for tables, forms and modals, and Chart.js for charts.
-- **Trade-off:** There is more manual DOM code than in React. It demonstrates core JavaScript skill and keeps tooling minimal.
+### ADR-007: Admin dashboard in vanilla JS with no third-party libraries
+- **Original plan:** Bootstrap 5 and Chart.js.
+- **Decision (revised in Phase 5):** Static HTML pages with ES modules and the project's own CSS. Charts are plain HTML/CSS bars, and native `<dialog>` handles modals.
+- **Why:** The staff area handles guests' personal data, so it loads **no code from other websites**. That shrinks the supply-chain risk and lets a strict Content-Security-Policy work (Phase 7). The needed charts are simple, and the brand styles already exist. Every chart also has a "Show as table" version for screen readers.
+- **Trade-off:** There is more hand-written DOM and CSS code than with a framework. All page content is built with a small `h()` helper that inserts text safely, never `innerHTML`, so guest-typed text can't run as code.
 
 ### ADR-008: Caddy as reverse proxy
 - **Decision:** Use Caddy instead of Nginx + Certbot.
