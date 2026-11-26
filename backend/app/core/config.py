@@ -41,7 +41,11 @@ class Settings(BaseSettings):
     hotel_timezone: str = "Asia/Jakarta"
     # Browser origins allowed to call the API in development. In production the
     # site and API share one domain, so no cross-origin access is needed.
-    cors_origins: list[str] = ["http://localhost:8080", "http://127.0.0.1:8080"]
+    # 8080 = website prototype, 8081 = staff dashboard (Phase 5)
+    cors_origins: list[str] = [
+        "http://localhost:8080", "http://127.0.0.1:8080",
+        "http://localhost:8081", "http://127.0.0.1:8081",
+    ]
 
     @model_validator(mode="after")
     def _refuse_placeholder_secrets_in_production(self) -> "Settings":

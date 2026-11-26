@@ -2,17 +2,24 @@
 
 File: backend/app/seed.py
 Run:  docker compose exec api python -m app.seed
+      docker compose exec api python -m app.seed --demo-reservations   (also ~40 sample bookings)
 
 Safe to run repeatedly ("idempotent"): existing rows are updated, missing rows
 are added, and nothing is duplicated. All data is fictional demo data.
 """
+import argparse
+import random
+from datetime import timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database.session import SessionLocal
-from app.models import Amenity, Room, RoomStatus, RoomType
+from app.models import (Amenity, Guest, Reservation, ReservationRoom, ReservationStatus, Room, RoomStatus,
+                        RoomType)
+from app.services.availability_service import find_free_rooms, hotel_today, stay_range
+from app.services.booking_service import generate_booking_reference
 
 ROOM_TYPES = [
     {
@@ -101,13 +108,80 @@ def seed(db: Session) -> dict[str, int]:
     return counts
 
 
+DEMO_GUESTS = [
+    ("Ayu Lestari", "+62 812 3456 7801"), ("Bayu Pratama", "+62 812 3456 7802"),
+    ("Citra Wulandari", "+62 812 3456 7803"), ("Daniel Kurniawan", "+62 812 3456 7804"),
+    ("Emma Thompson-Reyes", "+44 20 7946 0105"), ("Farhan Hakim", "+60 12 345 6706"),
+    ("Grace Liu", "+65 8123 4507"), ("Hendra Wijaya", "+62 812 3456 7808"),
+    ("Intan Permata", "+62 812 3456 7809"), ("Kenji Sato", "+81 90 1234 5610"),
+    ("Laura Becker", "+49 30 1234 5611"), ("Made Suarsana", "+62 812 3456 7812"),
+]
+DEMO_REQUESTS = [None, None, None, "Late arrival, around 23:00", "High floor, please",
+                 "Celebrating an anniversary", "Baby cot needed", "Quiet room away from the lift"]
+
+
+def seed_demo_reservations(db: Session, count: int = 40) -> int:
+    """Fictional bookings spread from 3 weeks ago to 6 weeks ahead, so the dashboard has
+    something to show. Skipped if the database already holds 10+ reservations."""
+    if (db.scalar(select(func.count(Reservation.id))) or 0) >= 10:
+        return 0
+    rng = random.Random(42)  # fixed seed: the same demo data every time
+    today = hotel_today()
+    guests = []
+    for name, phone in DEMO_GUESTS:
+        email = name.lower().replace(" ", ".").replace("-", "") + "@example.com"
+        guest = db.scalar(select(Guest).where(Guest.email == email)) or Guest(full_name=name, email=email, phone=phone)
+        db.add(guest)
+        guests.append(guest)
+    room_types = db.scalars(select(RoomType).where(RoomType.is_active.is_(True))).all()
+    weights = {"deluxe-room": 6, "executive-suite": 3, "family-suite": 2, "presidential-suite": 1}
+
+    created = 0
+    for _ in range(count):
+        room_type = rng.choices(room_types, weights=[weights.get(rt.slug, 1) for rt in room_types])[0]
+        check_in = today + timedelta(days=rng.randint(-21, 42))
+        nights = rng.choice([1, 2, 2, 3, 3, 4, 5, 7])
+        check_out = check_in + timedelta(days=nights)
+        rooms = find_free_rooms(db, room_type.id, check_in, check_out, 1)
+        if not rooms:
+            continue
+        if check_out <= today:
+            status = rng.choice([ReservationStatus.COMPLETED] * 5 + [ReservationStatus.CANCELLED])
+        elif check_in <= today:
+            status = ReservationStatus.CONFIRMED
+        else:
+            status = rng.choice([ReservationStatus.PENDING, ReservationStatus.CONFIRMED,
+                                 ReservationStatus.CONFIRMED, ReservationStatus.CANCELLED])
+        reservation = Reservation(
+            booking_reference=generate_booking_reference(), guest=rng.choice(guests), room_type=room_type,
+            check_in=check_in, check_out=check_out, number_of_guests=rng.randint(1, room_type.capacity),
+            number_of_rooms=1, total_price=room_type.base_price * nights, status=status,
+            special_requests=rng.choice(DEMO_REQUESTS),
+        )
+        reservation.rooms = [ReservationRoom(room=rooms[0], stay=stay_range(check_in, check_out),
+                                             nightly_rate=room_type.base_price,
+                                             is_active=status != ReservationStatus.CANCELLED)]
+        db.add(reservation)
+        db.flush()
+        created += 1
+    return created
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Load demo data.")
+    parser.add_argument("--demo-reservations", action="store_true", help="also add ~40 sample bookings")
+    args = parser.parse_args()
     with SessionLocal() as db:
         counts = seed(db)
         db.commit()
         total_rooms = len(db.scalars(select(Room.id)).all())
-    print(f"Seeded {counts['room_types']} room types; added {counts['rooms_added']} rooms "
-          f"({total_rooms} rooms in total).")
+        print(f"Seeded {counts['room_types']} room types; added {counts['rooms_added']} rooms "
+              f"({total_rooms} rooms in total).")
+        if args.demo_reservations:
+            created = seed_demo_reservations(db)
+            db.commit()
+            print(f"Added {created} demo reservations." if created
+                  else "Demo reservations skipped: the database already has 10 or more.")
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ def stay_range(check_in: date, check_out: date) -> Range[date]:
     return Range(check_in, check_out, bounds="[)")
 
 
-def _occupied_room_ids(check_in: date, check_out: date) -> Select:
+def occupied_room_ids(check_in: date, check_out: date) -> Select:
     """Sub-query: ids of rooms with an active stay overlapping the dates (SQL operator &&)."""
     return select(ReservationRoom.room_id).where(
         ReservationRoom.is_active.is_(True),
@@ -56,7 +56,7 @@ def _occupied_room_ids(check_in: date, check_out: date) -> Select:
 def _free_rooms_query(check_in: date, check_out: date) -> Select:
     return select(Room).where(
         Room.status == RoomStatus.AVAILABLE,
-        Room.id.not_in(_occupied_room_ids(check_in, check_out)),
+        Room.id.not_in(occupied_room_ids(check_in, check_out)),
     )
 
 

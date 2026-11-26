@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 
 from app.database.session import engine, get_db
 from app.main import app
-from app.models import Amenity, Room, RoomStatus, RoomType
+from app.core.security import hash_password
+from app.models import Amenity, Room, RoomStatus, RoomType, User, UserRole
 
 
 @pytest.fixture
@@ -66,3 +67,25 @@ def small_hotel(db: Session) -> RoomType:
     db.add(room_type)
     db.flush()
     return room_type
+
+
+TEST_PASSWORD = "correct-horse-battery-staple"
+
+
+@pytest.fixture
+def users(db: Session) -> dict[str, User]:
+    """One admin and one staff account, created inside the rolled-back test transaction."""
+    tag = uuid4().hex[:6]
+    accounts = {
+        role.value: User(username=f"{role.value}-{tag}", email=f"{role.value}-{tag}@example.com",
+                         role=role, hashed_password=hash_password(TEST_PASSWORD))
+        for role in (UserRole.ADMIN, UserRole.STAFF)
+    }
+    db.add_all(accounts.values())
+    db.flush()
+    return accounts
+
+
+def login_as(client: TestClient, user: User, password: str = TEST_PASSWORD):
+    """Log the test client in; the session cookie is kept for later requests."""
+    return client.post("/api/auth/login", json={"username": user.username, "password": password})

@@ -35,7 +35,8 @@ docker compose up --build     # starts PostgreSQL + the API
 
 # in a second terminal, once the API is running:
 docker compose exec api alembic upgrade head   # create/update the database tables
-docker compose exec api python -m app.seed     # load demo room types and 48 rooms
+docker compose exec api python -m app.seed --demo-reservations   # demo rooms + sample bookings
+docker compose exec api python -m app.create_admin                # first admin account (from .env)
 ```
 
 - API health check: http://localhost:8000/api/health
@@ -57,7 +58,21 @@ Interactive documentation (Swagger UI): http://localhost:8000/api/docs
 | POST | `/api/reservations` | Public | Request a reservation (status `pending`) |
 | GET | `/api/reservations/lookup?reference=&email=` | Public | Find a booking by reference and email |
 
-Staff endpoints (room management, reservation list and status changes) arrive in Phase 5 behind authentication.
+**Staff endpoints** (login required; the session is an httpOnly cookie):
+
+| Method | Endpoint | Role | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/login` · `/api/auth/logout` | – | Start / end a staff session |
+| GET | `/api/auth/me` | staff | The logged-in user |
+| GET | `/api/reservations?status=&check_in_from=&check_in_to=&q=&sort=&limit=&offset=` | staff | Search and filter reservations |
+| GET · PUT | `/api/reservations/{id}` | staff | View / edit guest count and requests |
+| PATCH | `/api/reservations/{id}/status` | staff | Confirm, cancel or complete |
+| DELETE | `/api/reservations/{id}` | admin | Remove test or duplicate data |
+| GET · PUT | `/api/guests` · `/api/guests/{id}` | staff | Search guests, view history, correct details |
+| POST · PUT · DELETE | `/api/rooms` · `/api/rooms/{id}` | admin | Create, edit, deactivate room types and prices |
+| GET | `/api/admin/room-types` | staff | All room types incl. inactive, with room counts |
+| GET · POST · PATCH | `/api/admin/rooms` · `/api/admin/rooms/{id}` | staff/admin | Physical rooms and their status |
+| GET | `/api/admin/stats` | staff | Dashboard numbers and charts |
 
 All errors share one format:
 ```json
@@ -68,7 +83,12 @@ All errors share one format:
 _TODO (Phase 9)_
 
 ## 10. Demo credentials
-_TODO (Phase 5): demo-only credentials for a local install; never real ones._
+Accounts are never created automatically. On a local install, create the admin from the `INITIAL_ADMIN_*` values in your `.env`:
+```bash
+docker compose exec api python -m app.create_admin
+docker compose exec api python -m app.create_admin --username dewi --email dewi@example.com --role staff
+```
+Roles: **admin** (everything) and **staff** (reservations, guests, room status). The public demo's credentials are shared on request and are not stored in this repository.
 
 ## 11. Testing
 Backend tests run inside the API container:

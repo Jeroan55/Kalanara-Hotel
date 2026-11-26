@@ -39,6 +39,16 @@ class NotFoundError(ApiError):
     code = "not_found"
 
 
+class UnauthorizedError(ApiError):
+    status_code = 401
+    code = "not_authenticated"
+
+
+class ForbiddenError(ApiError):
+    status_code = 403
+    code = "forbidden"
+
+
 class ConflictError(ApiError):
     status_code = 409
     code = "conflict"

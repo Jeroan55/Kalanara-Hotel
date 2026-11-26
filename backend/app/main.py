@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
-from app.routers import availability, health, reservations, rooms
+from app.routers import admin, auth, availability, guests, health, reservations, rooms
 
 settings = get_settings()
 
@@ -24,7 +24,7 @@ logging.basicConfig(
 app = FastAPI(
     title="Kalanara Reservation API",
     summary="Room availability and reservations for Kalanara City Hotel (portfolio demo).",
-    version="0.2.0",
+    version="0.3.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
@@ -36,11 +36,13 @@ if not settings.is_production:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type"],
+        allow_credentials=True,  # lets the staff dashboard send its session cookie
     )
 
 register_error_handlers(app)
 
-for router in (health.router, rooms.router, availability.router, reservations.router):
+for router in (health.router, auth.router, rooms.router, availability.router,
+               reservations.router, guests.router, admin.router):
     app.include_router(router, prefix="/api")
