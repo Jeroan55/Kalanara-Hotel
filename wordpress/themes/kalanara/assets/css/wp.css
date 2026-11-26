@@ -22,8 +22,11 @@
 .section--tight { padding-block: var(--space-xl) var(--space-section); }
 
 /* ---------- Core blocks used to build the designed sections ---------- */
-/* Remove WordPress's default spacing; the section CSS controls layout */
-.wp-block-group, .wp-block-image, .wp-block-buttons, .wp-block-columns, .wp-block-quote { margin: 0; }
+/* Remove default spacing; the section CSS controls layout.
+   :where() gives this rule zero specificity, so the prototype's own classes
+   (.container's centring, .section-head's spacing…) always win over it. */
+:where(.wp-block-group, .wp-block-buttons, .wp-block-columns) { margin: 0; }
+.wp-block-image, .wp-block-quote { margin: 0; }
 .wp-block-image img { display: block; }
 .wp-block-image figcaption { margin-top: var(--space-xs); font-size: var(--step--1); color: var(--muted); }
 
