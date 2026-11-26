@@ -1,6 +1,6 @@
 # Kalanara City Hotel: Website & Reservation System
 
-[![CI](https://github.com/YOUR-GITHUB-USERNAME/kalanara-hotel/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-GITHUB-USERNAME/kalanara-hotel/actions/workflows/ci.yml)
+[![CI](https://github.com/Jeroan55/kalanara-hotel/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeroan55/kalanara-hotel/actions/workflows/ci.yml)
 
 A boutique hotel website with its own reservation system: **WordPress** for the content, a **FastAPI + PostgreSQL** API for availability and bookings, and a **staff dashboard** for the front desk. Everything runs with one `docker compose up`.
 
@@ -84,7 +84,7 @@ WordPress owns the words and photos; the API owns prices, capacity, availability
 **Requirements:** Docker Desktop, Git, and Python (only to serve the static dashboard and prototype).
 
 ```bash
-git clone https://github.com/YOUR-GITHUB-USERNAME/kalanara-hotel.git
+git clone https://github.com/Jeroan55/kalanara-hotel.git
 cd kalanara-hotel
 cp .env.example .env           # then replace every "change-me" in .env
 docker compose up -d --build   # PostgreSQL, API, MariaDB, WordPress
@@ -196,3 +196,5 @@ docs/                 architecture, database, decisions, security, SEO, analytic
 
 ## Licence
 Code: [MIT](LICENSE). Photos keep their own licences ([image credits](docs/image-credits.md)); fonts are under the SIL Open Font License.
+# Kalanara-Hotel
+Hotel website portfolio project. Utilized HTML5, CSS3, JavaScript, WordPress Content Management System (CMS), PostgreSQL, and SEO.
