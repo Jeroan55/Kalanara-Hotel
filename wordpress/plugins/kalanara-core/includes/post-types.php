@@ -31,6 +31,11 @@ function kalanara_register_post_types(): void {
 			'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes', 'custom-fields', 'revisions' ),
 			'show_in_rest'  => true,                            // Gutenberg editor + /wp-json/wp/v2/rooms
 			'rest_base'     => 'rooms',
+			// A new room page starts with this layout, so editors know what to write
+			'template'      => array(
+				array( 'core/paragraph', array( 'placeholder' => 'Describe the room in 2–3 sentences: the feeling, the view, what makes it special.' ) ),
+				array( 'core/paragraph', array( 'placeholder' => 'Practical details: bed options, bathroom, who it suits best.' ) ),
+			),
 		)
 	);
 

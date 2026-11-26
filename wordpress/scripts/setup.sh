@@ -191,6 +191,9 @@ fi
 wp menu location assign primary primary
 wp menu location assign footer footer
 
+say "SEO settings (Yoast)"
+wp eval-file /scripts/seo.php
+
 wp rewrite flush --hard >/dev/null 2>&1 || wp rewrite flush
 rm -rf "$TMP"
 

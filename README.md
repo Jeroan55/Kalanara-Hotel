@@ -20,6 +20,7 @@ _TODO (filled in as each phase is completed)_
 
 ## 4. Architecture
 See [docs/architecture.md](docs/architecture.md) and the decision log in [docs/decisions.md](docs/decisions.md).
+Hotel staff: see the [WordPress editor guide](docs/wordpress-editor-guide.md) for managing content and SEO.
 
 ## 5. Database ERD
 See [docs/database.md](docs/database.md).

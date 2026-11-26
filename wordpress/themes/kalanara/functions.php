@@ -22,9 +22,22 @@ add_action( 'after_setup_theme', function () {
 	add_editor_style( array( 'assets/css/tokens.css', 'assets/css/base.css', 'assets/css/components.css',
 		'assets/css/pages/home.css', 'assets/css/pages/info.css', 'assets/css/wp.css' ) );
 
+	// Pages get an "Excerpt" box: it's shown as the lead text under the page title
+	add_post_type_support( 'page', 'excerpt' );
+	// Show only our own patterns, so editors pick sections that match the design
+	remove_theme_support( 'core-block-patterns' );
+
 	register_nav_menus( array(
 		'primary' => __( 'Main navigation', 'kalanara' ),
 		'footer'  => __( 'Footer: Explore', 'kalanara' ),
+	) );
+} );
+
+/* Patterns in /patterns are registered automatically; this gives them a category. */
+add_action( 'init', function () {
+	register_block_pattern_category( 'kalanara', array(
+		'label'       => __( 'Kalanara sections', 'kalanara' ),
+		'description' => __( 'Pre-designed sections in the hotel style.', 'kalanara' ),
 	) );
 } );
 

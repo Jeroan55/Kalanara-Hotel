@@ -2,7 +2,7 @@
    Rooms: room types & prices (admin) and the physical room board.
    File: admin/js/rooms.js
    ========================================================= */
-import { api } from "./api.js";
+import { api, fetchWordPressRooms } from "./api.js";
 import { startApp } from "./app.js";
 import {
   ROOM_STATUS_LABELS, confirmDialog, formatMoney, h, showEmpty, showError, showFieldErrors, showLoading, toast, withBusy,
@@ -15,6 +15,7 @@ const typeDialog = document.querySelector("[data-type-dialog]");
 const roomDialog = document.querySelector("[data-room-dialog]");
 const user = await startApp();
 let roomTypes = [];
+let wpRooms = new Map(); // photos and page links from WordPress
 
 document.querySelector("[data-add-type]").addEventListener("click", () => openTypeDialog());
 document.querySelector("[data-add-room]").addEventListener("click", () => openRoomDialog());
@@ -28,7 +29,8 @@ loadBoard();
 async function loadTypes() {
   showLoading(typesBox, 4);
   try {
-    roomTypes = await api.roomTypes();
+    // Both requests run at the same time; WordPress being down doesn't block the list
+    [roomTypes, wpRooms] = await Promise.all([api.roomTypes(), fetchWordPressRooms()]);
     renderTypes();
     fillTypeSelects();
   } catch (err) {
@@ -40,9 +42,10 @@ function renderTypes() {
   typesBox.removeAttribute("aria-busy");
   if (!roomTypes.length) return showEmpty(typesBox, "No room types yet", "Add the first room type to start selling rooms.");
   typesBox.replaceChildren(h("div", { class: "table-wrap" }, h("table", {},
-    h("thead", {}, h("tr", {}, ["Room type", "Guests", "Size", "Beds", "Rooms", "Price / night", "Status", ""].map((t, i) =>
-      h("th", { scope: "col", class: [1, 2, 4, 5].includes(i) ? "num" : "" }, t)))),
-    h("tbody", {}, roomTypes.map((rt) => h("tr", {},
+    h("thead", {}, h("tr", {}, ["", "Room type", "Guests", "Size", "Beds", "Rooms", "Price / night", "Status", "Website page", ""].map((t, i) =>
+      h("th", { scope: "col", class: [2, 3, 5, 6].includes(i) ? "num" : "" }, t ? t : h("span", { class: "visually-hidden" }, i ? "Actions" : "Photo"))))),
+    h("tbody", {}, roomTypes.map((rt) => { const wp = wpRooms.get(rt.slug); return h("tr", {},
+      h("td", {}, wp?.thumb ? h("img", { class: "rt-thumb", src: wp.thumb, alt: "", width: 64, height: 48, loading: "lazy" }) : h("span", { class: "rt-thumb rt-thumb--empty", "aria-hidden": "true" })),
       h("td", {}, h("strong", {}, rt.name), h("div", { class: "muted small" }, rt.slug)),
       h("td", { class: "num" }, rt.capacity),
       h("td", { class: "num nowrap" }, `${rt.room_size_sqm} m²`),
@@ -50,10 +53,14 @@ function renderTypes() {
       h("td", { class: "num" }, rt.room_count),
       h("td", { class: "num nowrap" }, formatMoney(rt.base_price)),
       h("td", {}, h("span", { class: `badge badge--${rt.is_active ? "available" : "inactive"}` }, rt.is_active ? "On sale" : "Not on sale")),
+      h("td", { class: "nowrap small" }, wp
+        ? [wp.view ? [h("a", { href: wp.view, target: "_blank", rel: "noopener" }, "View"), " · "] : null,
+          h("a", { href: wp.edit, target: "_blank", rel: "noopener" }, "Edit in WordPress")]
+        : h("span", { class: "muted" }, wpRooms.size ? "No page yet" : "—")),
       h("td", { class: "nowrap" }, user.isAdmin
         ? h("button", { class: "btn btn--outline btn--sm", type: "button", onclick: () => openTypeDialog(rt) }, "Edit")
         : null),
-    ))),
+    ); })),
   )));
 }
 

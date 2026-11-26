@@ -67,6 +67,7 @@ services:
       retries: 20
 
   wordpress:
+    # No version number = the current WordPress (pin an exact version for production, Phase 8)
     image: wordpress:php8.3-apache
     restart: unless-stopped
     depends_on:
@@ -87,6 +88,7 @@ services:
         define('DISALLOW_FILE_EDIT', true);        // no code editing from wp-admin
         define('WP_ENVIRONMENT_TYPE', 'local');
         define('WP_POST_REVISIONS', 10);
+        define('WP_DEVELOPMENT_MODE', 'theme');    // re-read theme files (patterns, theme.json) on every load
     volumes: &wp-volumes
       - wp_data:/var/www/html
       # Our own code is mounted from the repository (edits show up immediately)

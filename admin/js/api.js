@@ -13,6 +13,41 @@ const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 export const API_BASE = window.KALANARA_API_BASE
   ?? (isLocal ? `${window.location.protocol}//${window.location.hostname}:8000/api` : "/api");
 
+// The WordPress site (for room photos and edit links). Locally on port 8888;
+// in production the same domain as the dashboard.
+export const WP_BASE = window.KALANARA_WP_BASE
+  ?? (isLocal ? `${window.location.protocol}//${window.location.hostname}:8888` : "");
+
+/**
+ * Room pages from the WordPress REST API (/wp-json/wp/v2/rooms), keyed by the
+ * booking-system slug they're linked to. Public data, so no cookies are sent.
+ * Returns an empty Map if WordPress can't be reached: photos are a nice-to-have.
+ */
+export async function fetchWordPressRooms() {
+  const rooms = new Map();
+  try {
+    const response = await fetch(`${WP_BASE}/wp-json/wp/v2/rooms?per_page=50&_embed=wp:featuredmedia`, {
+      credentials: "omit",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return rooms;
+    for (const post of await response.json()) {
+      const media = post._embedded?.["wp:featuredmedia"]?.[0];
+      const thumb = media?.media_details?.sizes?.thumbnail?.source_url ?? media?.source_url;
+      const slug = post.meta?.kalanara_api_slug || post.slug;
+      const safe = (url) => (/^https?:\/\//.test(url ?? "") ? url : null); // only http(s) links
+      rooms.set(slug, {
+        thumb: safe(thumb),
+        view: safe(post.link),
+        edit: `${WP_BASE}/wp-admin/post.php?post=${Number(post.id)}&action=edit`,
+      });
+    }
+  } catch {
+    /* WordPress offline: the dashboard works without photos */
+  }
+  return rooms;
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, code = "unknown", details = [] } = {}) {
     super(message);
