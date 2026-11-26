@@ -25,7 +25,18 @@ See [docs/architecture.md](docs/architecture.md) and the decision log in [docs/d
 See [docs/database.md](docs/database.md).
 
 ## 6. Installation
-_TODO (Phase 3)_
+Requirements: Docker Desktop and Git.
+
+```bash
+git clone <this-repo> kalanara-hotel
+cd kalanara-hotel
+cp .env.example .env          # then set real passwords and secrets in .env
+docker compose up --build     # starts PostgreSQL + the API
+```
+
+- API health check: http://localhost:8000/api/health
+- API documentation (Swagger UI): http://localhost:8000/api/docs
+- Static website prototype: `cd frontend-prototype && python -m http.server 8080`, then http://localhost:8080
 
 ## 7. Environment configuration
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
@@ -40,7 +51,10 @@ _TODO (Phase 9)_
 _TODO (Phase 5): demo-only credentials for a local install; never real ones._
 
 ## 11. Testing
-_TODO (Phase 3 onward)_
+Backend tests run inside the API container:
+```bash
+docker compose exec api pytest
+```
 
 ## 12. Known limitations
 - No real payment processing (simulated by design).

@@ -1,0 +1,4 @@
+# Extra tools for development and testing only (never needed in production).
+-r requirements.txt
+pytest>=8.0,<10.0
+httpx>=0.27,<1.0

@@ -1,0 +1,53 @@
+# Local development stack for Kalanara.
+# File: docker-compose.yml (project root)
+#
+# Values like ${POSTGRES_DB} come from the .env file next to this file.
+# Start:  docker compose up --build      Stop:  docker compose down
+# More services (WordPress, MariaDB, Caddy) are added in later phases.
+
+name: kalanara
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Named volume: the data survives `docker compose down` and container rebuilds
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # 127.0.0.1 = reachable only from your own computer (e.g. a database GUI).
+      # 5433 on your side avoids clashing with a PostgreSQL you may already have installed.
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      # $$ escapes the $ so the variable is read inside the container, not by Compose
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      args:
+        INSTALL_DEV: "true"   # include pytest etc. in the development image
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy   # wait until PostgreSQL accepts connections
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Mount your code into the container so edits apply without rebuilding
+      - ./backend:/app
+    environment:
+      # Windows folders mounted into Docker don't send file-change events reliably;
+      # polling makes --reload notice your edits.
+      WATCHFILES_FORCE_POLLING: "true"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  pgdata:
