@@ -32,6 +32,10 @@ git clone <this-repo> kalanara-hotel
 cd kalanara-hotel
 cp .env.example .env          # then set real passwords and secrets in .env
 docker compose up --build     # starts PostgreSQL + the API
+
+# in a second terminal, once the API is running:
+docker compose exec api alembic upgrade head   # create/update the database tables
+docker compose exec api python -m app.seed     # load demo room types and 48 rooms
 ```
 
 - API health check: http://localhost:8000/api/health

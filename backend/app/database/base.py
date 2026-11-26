@@ -1,4 +1,4 @@
-"""Base class for all SQLAlchemy models.
+"""Base class and shared columns for all SQLAlchemy models.
 
 File: backend/app/database/base.py
 
@@ -6,8 +6,10 @@ The naming convention gives every constraint and index a predictable name
 (e.g. "uq_rooms_room_number"). Alembic needs stable names to change or drop
 constraints in later migrations; without it, PostgreSQL invents random ones.
 """
-from sqlalchemy import MetaData
-from sqlalchemy.orm import DeclarativeBase
+from datetime import datetime
+
+from sqlalchemy import DateTime, MetaData, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
@@ -20,3 +22,19 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class CreatedAtMixin:
+    """Adds created_at, filled in by PostgreSQL itself (server_default)."""
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class TimestampMixin(CreatedAtMixin):
+    """Adds created_at and updated_at; SQLAlchemy refreshes updated_at on every UPDATE."""
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )

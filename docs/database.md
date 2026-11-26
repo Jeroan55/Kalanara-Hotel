@@ -20,7 +20,7 @@ erDiagram
     GUESTS {
         bigint id PK
         varchar full_name
-        varchar email UK "unique on lower(email)"
+        varchar email UK "stored lower-case"
         varchar phone
         timestamptz created_at
     }
@@ -91,7 +91,7 @@ erDiagram
 | Table | Constraint / index | Why |
 |---|---|---|
 | users | `UNIQUE(username)`, `UNIQUE(email)` | Login identity |
-| guests | `UNIQUE(lower(email))` | One record per guest, so reservation history works |
+| guests | `UNIQUE(email)` + `CHECK (email = lower(email))` | One record per guest, so reservation history works. The API lower-cases emails before saving. |
 | room_types | `UNIQUE(slug)`, `UNIQUE(name)`; `CHECK capacity BETWEEN 1 AND 10`; `CHECK base_price >= 0`; `CHECK room_size_sqm > 0` | Valid inventory data |
 | rooms | `UNIQUE(room_number)`; FK `room_type_id` `ON DELETE RESTRICT`; index on `room_type_id` | A room type that still has rooms cannot be deleted |
 | reservations | `UNIQUE(booking_reference)`; `CHECK check_out > check_in`; `CHECK number_of_guests > 0`; `CHECK number_of_rooms > 0`; `CHECK total_price >= 0`; indexes on `status`, `check_in`, `guest_id` | Spec section 5.1 rules, plus fast dashboard filters |
@@ -109,6 +109,9 @@ ALTER TABLE reservation_rooms
 ```
 
 In plain English: *no two active rows may have the same room and overlapping stays.* PostgreSQL enforces this atomically. Two simultaneous requests for the last free room therefore cannot both succeed: one transaction commits and the other gets an exclusion violation. The API translates that error into `409 Conflict`. Application-level checks still run first so guests get friendly messages, but the database is the final authority.
+
+## Status columns
+Statuses and roles are stored as `VARCHAR` plus a `CHECK` constraint, not as native PostgreSQL `ENUM` types. Adding a new value later is then a one-line migration, instead of an awkward `ALTER TYPE`. The allowed values live in `backend/app/models/enums.py`.
 
 ## Business rules
 
