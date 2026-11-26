@@ -1,0 +1,38 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Node / tooling (if ever added) ----
+node_modules/
+
+# ---- WordPress runtime data (only our theme + plugin are versioned) ----
+wordpress/uploads/
+wordpress/core/
+
+# ---- Database dumps / backups ----
+*.sql
+*.sql.gz
+*.dump
+backups/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/

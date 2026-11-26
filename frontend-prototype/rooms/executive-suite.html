@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executive Suite | Kalanara City Hotel, Jakarta</title>
+  <meta name="description" content="Executive Suite at Kalanara, Jakarta: 48 m², 1 king bed, up to 2 guests. A separate lounge with sofa and writing desk, a deep bathtub and skyline views. From IDR 2,600,000 per night.">
+  <meta name="theme-color" content="#2b2724">
+  <script>document.documentElement.classList.replace("no-js", "js");</script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/rooms.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/booking-bar.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <p class="demo-notice">Portfolio demonstration: Kalanara is a fictional hotel. No real bookings or payments are made.</p>
+
+  <!-- ================= Header ================= -->
+  <header class="site-header" data-header>
+    <div class="container site-header__inner">
+      <a class="wordmark" href="../index.html" aria-label="Kalanara City Hotel, home">
+        <span class="wordmark__name">KALANARA</span>
+        <span class="wordmark__sub">City Hotel</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="../index.html">Home</a></li>
+          <li><a class="site-nav__link" href="../rooms.html" aria-current="true">Rooms &amp; Suites</a></li>
+          <li><a class="site-nav__link" href="../facilities.html">Facilities</a></li>
+          <li><a class="site-nav__link" href="../about.html">About</a></li>
+          <li><a class="site-nav__link" href="../blog.html">Journal</a></li>
+          <li><a class="site-nav__link" href="../contact.html">Contact</a></li>
+        </ul>
+        <a class="btn btn--primary site-nav__cta" href="../rooms.html">Book now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <section class="room-hero" aria-labelledby="page-title">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="../rooms.html">Rooms &amp; Suites</a></li><li><span aria-current="page">Executive Suite</span></li></ol></nav>
+        <h1 id="page-title">Executive Suite</h1>
+        <p class="lead">A separate lounge with sofa and writing desk, a deep bathtub and skyline views.</p>
+        <ul class="facts" aria-label="Key facts">
+          <li><span>Size</span><strong>48 m²</strong></li>
+          <li><span>Guests</span><strong>Up to 2</strong></li>
+          <li><span>Beds</span><strong>1 king bed</strong></li>
+          <li><span>Outlook</span><strong>Skyline view</strong></li>
+        </ul>
+      </section>
+
+      <div class="gallery" aria-label="Photos of the Executive Suite" tabindex="0">
+        <figure><img src="../images/rooms/executive-suite-1.webp" alt="Executive Suite lounge area with armchairs and a writing desk" width="1600" height="1067" fetchpriority="high"></figure>
+        <figure><img src="../images/rooms/executive-suite-2.webp" alt="Executive Suite bedroom with king bed" width="800" height="600" loading="lazy"></figure>
+        <figure><img src="../images/rooms/executive-suite-3.webp" alt="Executive Suite bathroom with a soaking tub by the window" width="800" height="600" loading="lazy"></figure>
+      </div>
+
+      <div class="room-body">
+        <div class="prose">
+          <h2>About this room</h2>
+          <p>The Executive Suite adds a separate lounge, so you can host a small meeting or simply spread out. A sliding teak screen closes off the bedroom when you want quiet.</p>
+          <p>The bathroom has a deep soaking tub beside the window and a separate rain shower. Suite guests receive evening drinks at the rooftop bar.</p>
+          <h2>In your room</h2>
+          <ul class="amenity-list"><li>Separate lounge</li><li>Soaking bathtub</li><li>Rain shower</li><li>65-inch smart TV</li><li>Nespresso machine</li><li>Writing desk</li><li>Minibar</li><li>Free Wi-Fi</li><li>Evening drinks at the rooftop bar</li><li>Pillow menu</li></ul>
+          <h2>Good to know</h2>
+          <dl class="policies">
+            <dt>Check-in</dt><dd>From 14:00</dd>
+            <dt>Check-out</dt><dd>Until 12:00</dd>
+            <dt>Smoking</dt><dd>All rooms are non-smoking</dd>
+            <dt>Cancellation</dt><dd>Free until 7 days before arrival (demo policy)</dd>
+          </dl>
+        </div>
+
+        <aside class="book-card" id="book" aria-labelledby="book-title">
+          <h2 class="book-card__title" id="book-title">Book this room</h2>
+          <p class="book-card__price">From <strong>IDR 2,600,000</strong> per night, including breakfast</p>
+          <form class="booking-bar booking-bar--stacked" action="../rooms.html" method="get" novalidate data-booking-form>
+          <input type="hidden" name="room_type" value="executive-suite">
+          <div class="booking-bar__field"><label for="check-in">Check in</label><input type="date" id="check-in" name="check_in" required></div>
+          <div class="booking-bar__field"><label for="check-out">Check out</label><input type="date" id="check-out" name="check_out" required></div>
+          <div class="booking-bar__field"><label for="guests">Guests</label><select id="guests" name="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option><option value="8">8 guests</option></select></div>
+          <div class="booking-bar__field"><label for="rooms">Rooms</label><select id="rooms" name="rooms"><option value="1" selected>1 room</option><option value="2">2 rooms</option><option value="3">3 rooms</option><option value="4">4 rooms</option></select></div>
+          <button class="btn btn--primary booking-bar__submit" type="submit">Check availability</button>
+          <p class="booking-bar__error" role="alert" data-booking-error></p>
+        </form>
+          <p class="book-card__note">Demo site: no real reservations or payments are made.</p>
+        </aside>
+      </div>
+    </div>
+
+    <section class="section section--stone" aria-labelledby="others-title">
+      <div class="container">
+        <header class="section-head"><p class="eyebrow">Other ways to stay</p><h2 id="others-title">You might also like</h2></header>
+        <div class="room-list room-list--three">
+          <article class="room-card">
+            <div class="room-card__media">
+              <img src="../images/room-deluxe.webp" alt="Deluxe Room with king bed, linen headboard and city-view window" width="800" height="600" loading="lazy">
+            </div>
+            <div class="room-card__body">
+              <h3 class="room-card__title"><a href="../rooms/deluxe-room.html" data-room-link>Deluxe Room</a></h3>
+              <ul class="room-card__meta" aria-label="Room details"><li>32 m²</li><li>Up to 2 guests</li><li>1 king or 2 twin beds</li></ul>
+              <p class="room-card__price">From <strong>IDR 1,450,000</strong> per night </p>
+            </div>
+          </article>
+          <article class="room-card">
+            <div class="room-card__media">
+              <img src="../images/room-family.webp" alt="Family Suite with a king bed and two single beds in a connecting room" width="800" height="600" loading="lazy">
+            </div>
+            <div class="room-card__body">
+              <h3 class="room-card__title"><a href="../rooms/family-suite.html" data-room-link>Family Suite</a></h3>
+              <ul class="room-card__meta" aria-label="Room details"><li>62 m²</li><li>Up to 4 guests</li><li>1 king + 2 single beds</li></ul>
+              <p class="room-card__price">From <strong>IDR 3,200,000</strong> per night </p>
+            </div>
+          </article>
+          <article class="room-card">
+            <div class="room-card__media">
+              <img src="../images/room-presidential.webp" alt="Presidential Suite living room with skyline windows" width="800" height="600" loading="lazy">
+            </div>
+            <div class="room-card__body">
+              <h3 class="room-card__title"><a href="../rooms/presidential-suite.html" data-room-link>Presidential Suite</a></h3>
+              <ul class="room-card__meta" aria-label="Room details"><li>120 m²</li><li>Up to 4 guests</li><li>2 king beds</li></ul>
+              <p class="room-card__price">From <strong>IDR 9,500,000</strong> per night </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="wordmark" href="../index.html" aria-label="Kalanara City Hotel, home">
+            <span class="wordmark__name">KALANARA</span>
+            <span class="wordmark__sub">City Hotel</span>
+          </a>
+          <address>
+            Jalan Lentera No. 18, Kalanara District<br>
+            Jakarta 12345, Indonesia (fictional)
+          </address>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="tel:+62215550199">+62 21 555 0199</a> (fictional)</li>
+            <li><a href="mailto:stay@example.com">stay@example.com</a></li>
+            <li><a href="../contact.html">Contact form</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="../rooms.html">Rooms &amp; Suites</a></li>
+            <li><a href="../facilities.html">Facilities</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><a href="../blog.html">Journal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Follow</h2>
+          <ul>
+            <li><a href="#" rel="noopener">Instagram</a></li>
+            <li><a href="#" rel="noopener">Facebook</a></li>
+            <li><a href="#" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Kalanara City Hotel. A fictional hotel created as an independent portfolio project.</p>
+        <p><a href="../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

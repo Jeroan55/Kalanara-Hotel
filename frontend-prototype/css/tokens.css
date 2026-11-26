@@ -1,0 +1,57 @@
+/* =========================================================
+   Design tokens: the single source of truth for the brand.
+   Every other stylesheet uses these variables, never raw hex
+   values, so a palette change happens in one place.
+   File: frontend-prototype/css/tokens.css
+   ========================================================= */
+:root {
+  /* Colour (contrast ratios documented in docs/brand.md) */
+  --ink: #1f1c19;
+  --paper: #faf8f5;
+  --stone: #efeae2;
+  --night: #2b2724;
+  --muted: #5e574f;
+  --brass: #a8834f;        /* decorative & LARGE text only */
+  --brass-deep: #7a5a2e;   /* links, small accent text, buttons */
+  --line: #ddd5c9;
+  --white: #ffffff;
+  --on-dark: #f3eee7;
+  --on-dark-muted: #cfc6ba;
+  --error: #a3261b;
+  --success: #2f6b3a;
+
+  /* Typography. Fallbacks keep the page readable if the
+     self-hosted fonts are not downloaded yet. */
+  --font-display: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --font-body: "Jost", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+
+  /* Fluid type scale: grows smoothly between mobile and desktop */
+  --step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
+  --step-0:  clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --step-2:  clamp(1.55rem, 1.35rem + 0.9vw, 2.1rem);
+  --step-3:  clamp(2rem, 1.6rem + 1.9vw, 3.1rem);
+  --step-4:  clamp(2.5rem, 1.75rem + 3.6vw, 4.75rem);
+
+  /* Spacing scale */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-section: clamp(4rem, 3rem + 5vw, 8rem);
+
+  /* Layout */
+  --container: 1200px;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --header-h: 72px;
+  --radius: 2px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 300ms;
+
+  --shadow: 0 18px 40px -24px rgb(31 28 25 / 0.45);
+}

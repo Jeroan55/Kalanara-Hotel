@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Kalanara City Hotel, Jakarta</title>
+  <meta name="description" content="Contact Kalanara City Hotel in Jakarta: address, phone, email and a contact form for bookings, events and questions about your stay.">
+  <meta name="theme-color" content="#2b2724">
+  <script>document.documentElement.classList.replace("no-js", "js");</script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/info.css">
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/contact-form.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <p class="demo-notice">Portfolio demonstration: Kalanara is a fictional hotel. No real bookings or payments are made.</p>
+
+  <!-- ================= Header ================= -->
+  <header class="site-header" data-header>
+    <div class="container site-header__inner">
+      <a class="wordmark" href="index.html" aria-label="Kalanara City Hotel, home">
+        <span class="wordmark__name">KALANARA</span>
+        <span class="wordmark__sub">City Hotel</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+        <ul class="site-nav__list">
+          <li><a class="site-nav__link" href="index.html">Home</a></li>
+          <li><a class="site-nav__link" href="rooms.html">Rooms &amp; Suites</a></li>
+          <li><a class="site-nav__link" href="facilities.html">Facilities</a></li>
+          <li><a class="site-nav__link" href="about.html">About</a></li>
+          <li><a class="site-nav__link" href="blog.html">Journal</a></li>
+          <li><a class="site-nav__link" href="contact.html" aria-current="page">Contact</a></li>
+        </ul>
+        <a class="btn btn--primary site-nav__cta" href="rooms.html">Book now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head" aria-labelledby="page-title">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Contact</span></li></ol></nav>
+        <h1 id="page-title">Contact us</h1>
+        <p class="lead">Questions about a booking, an event or your stay? We're happy to help.</p>
+      </div>
+    </section>
+
+    <div class="container contact-layout">
+      <section class="contact-details" aria-labelledby="details-title">
+        <h2 id="details-title">Get in touch</h2>
+        <div class="contact-block">
+          <h3>Address</h3>
+          <address>Jalan Lentera No. 18, Kalanara District<br>Jakarta 12345, Indonesia<br><small>(fictional address)</small></address>
+        </div>
+        <div class="contact-block">
+          <h3>Phone</h3>
+          <p><a href="tel:+62215550199">+62 21 555 0199</a> <small>(fictional)</small><br>Front desk open 24 hours</p>
+        </div>
+        <div class="contact-block">
+          <h3>Email</h3>
+          <ul>
+            <li>Reservations: <a href="mailto:stay@example.com">stay@example.com</a></li>
+            <li>Events &amp; meetings: <a href="mailto:events@example.com">events@example.com</a></li>
+          </ul>
+        </div>
+        <div class="contact-block">
+          <h3>Follow us</h3>
+          <ul>
+            <li><a href="#" rel="noopener">Instagram</a></li>
+            <li><a href="#" rel="noopener">Facebook</a></li>
+            <li><a href="#" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="contact-form-card" id="contact-form" aria-labelledby="form-title">
+        <h2 id="form-title">Send us a message</h2>
+        <p>We usually reply within one working day. Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+
+        <p class="form-status" role="status" tabindex="-1" hidden data-form-status></p>
+
+        <form class="form" novalidate data-contact-form>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="name">Full name *</label>
+              <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-error">
+              <p class="field__error" id="name-error"></p>
+            </div>
+            <div class="field">
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+              <p class="field__error" id="email-error"></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field">
+              <label for="phone">Phone <span class="optional">(optional)</span></label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" aria-describedby="phone-error">
+              <p class="field__error" id="phone-error"></p>
+            </div>
+            <div class="field">
+              <label for="subject">Subject *</label>
+              <select id="subject" name="subject" required aria-describedby="subject-error">
+                <option value="">Choose a topic…</option>
+                <option value="booking">An existing booking</option>
+                <option value="stay">Planning a stay</option>
+                <option value="events">Meetings &amp; events</option>
+                <option value="dining">Restaurant &amp; spa</option>
+                <option value="other">Something else</option>
+              </select>
+              <p class="field__error" id="subject-error"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="message">Message *</label>
+            <textarea id="message" name="message" maxlength="2000" required aria-describedby="message-hint message-error"></textarea>
+            <p class="field__hint" id="message-hint"><span data-counter>0 / 2000</span> characters</p>
+            <p class="field__error" id="message-error"></p>
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="check" for="consent">
+              <input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error">
+              <span>I agree that Kalanara may use my details to reply to this message, as described in the <a href="privacy.html">privacy policy</a>. *</span>
+            </label>
+            <p class="field__error" id="consent-error"></p>
+          </div>
+          <p><button class="btn btn--primary" type="submit">Send message</button></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="section section--stone" aria-labelledby="directions-title">
+      <div class="container getting-here">
+        <div class="location__map" data-reveal>
+          <p>Interactive map goes here.<br>Added in a later phase as a Google Maps embed with a configurable demo location.</p>
+        </div>
+        <div data-reveal>
+          <p class="eyebrow">Getting here</p>
+          <h2 id="directions-title">Finding us</h2>
+          <ul class="nearby">
+            <li>From Soekarno–Hatta Airport <span>45–60 min by car</span></li>
+            <li>Airport rail link to Sudirman <span>+10 min by taxi</span></li>
+            <li>Nearest MRT station <span>8 min walk</span></li>
+            <li>Hotel parking <span>Free for guests</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="wordmark" href="index.html" aria-label="Kalanara City Hotel, home">
+            <span class="wordmark__name">KALANARA</span>
+            <span class="wordmark__sub">City Hotel</span>
+          </a>
+          <address>
+            Jalan Lentera No. 18, Kalanara District<br>
+            Jakarta 12345, Indonesia (fictional)
+          </address>
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <ul>
+            <li><a href="tel:+62215550199">+62 21 555 0199</a> (fictional)</li>
+            <li><a href="mailto:stay@example.com">stay@example.com</a></li>
+            <li><a href="contact.html">Contact form</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="rooms.html">Rooms &amp; Suites</a></li>
+            <li><a href="facilities.html">Facilities</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="blog.html">Journal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Follow</h2>
+          <ul>
+            <li><a href="#" rel="noopener">Instagram</a></li>
+            <li><a href="#" rel="noopener">Facebook</a></li>
+            <li><a href="#" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Kalanara City Hotel. A fictional hotel created as an independent portfolio project.</p>
+        <p><a href="privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

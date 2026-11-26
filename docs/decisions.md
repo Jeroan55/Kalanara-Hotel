@@ -1,0 +1,49 @@
+# Technical Decision Log
+
+Short records of decisions that shape the architecture. Each one states the context, the decision and the trade-off. Interviewers often ask "why did you do it this way?", and this file is your answer sheet.
+
+---
+
+### ADR-001: WordPress renders the public website
+- **Context:** The spec requires WordPress to manage homepage, rooms, blog and SEO, *and* requires hand-written HTML/CSS/JS.
+- **Decision:** Build a custom WordPress block theme from static HTML prototypes. The booking widget is a vanilla-JS module that calls FastAPI.
+- **Trade-off:** You must learn a little PHP and WordPress theme structure. In return, pages render on the server (good SEO), Yoast works normally, and editors use Gutenberg. A headless setup was rejected because it needs JS-rendered pages and duplicates routing and SEO work.
+
+### ADR-002: Two databases (MariaDB for WordPress, PostgreSQL for reservations)
+- **Context:** WordPress supports only MySQL/MariaDB. The spec requires PostgreSQL for reservations.
+- **Decision:** Each system keeps its own database. They are linked by room-type `slug`, not by shared tables.
+- **Trade-off:** There are two databases to back up. Each system stays independent, and neither can corrupt the other's data.
+
+### ADR-003: Prevent overbooking with a PostgreSQL exclusion constraint
+- **Context:** Two guests booking the last room at the same moment must not both succeed.
+- **Decision:** Use `EXCLUDE USING gist (room_id WITH =, stay WITH &&) WHERE (is_active)` on `reservation_rooms`.
+- **Alternatives considered:** application-only checks (have a race window); `SELECT … FOR UPDATE` locking (correct but easy to get wrong); `SERIALIZABLE` isolation (needs retry logic everywhere).
+- **Trade-off:** Needs the `btree_gist` extension and a `daterange` column. In return, the database enforces correctness no matter how the API is called.
+
+### ADR-004: `reservation_rooms` table for multi-room bookings
+- **Context:** The booking form includes "number of rooms", but the spec's `reservations.room_id` holds only one room.
+- **Decision:** `reservations` holds the booking (one reference). `reservation_rooms` assigns physical rooms to it.
+
+### ADR-005: Pending reservations hold inventory
+- **Decision:** `pending` and `confirmed` both block rooms; `cancelled` frees them.
+- **Trade-off:** Abandoned pending requests block rooms until staff cancel them. Auto-expiry is listed as a known limitation.
+
+### ADR-006: Cookie-based admin authentication, single origin
+- **Decision:** A short-lived JWT is stored in an `httpOnly; Secure; SameSite=Strict` cookie. All apps sit behind one domain via the reverse proxy. Passwords are hashed with Argon2 (or bcrypt).
+- **Trade-off:** Cookies need CSRF consideration. `SameSite=Strict` plus a same-origin check on state-changing requests covers this. A token in `localStorage` would be simpler but readable by any XSS.
+
+### ADR-007: Admin dashboard in vanilla JS + Bootstrap 5, no build step
+- **Decision:** Static HTML pages with ES modules, Bootstrap 5 for tables, forms and modals, and Chart.js for charts.
+- **Trade-off:** There is more manual DOM code than in React. It demonstrates core JavaScript skill and keeps tooling minimal.
+
+### ADR-008: Caddy as reverse proxy
+- **Decision:** Use Caddy instead of Nginx + Certbot.
+- **Reason:** Automatic HTTPS certificates and renewal with a ~20-line config. That means less to break, and it's easy to explain.
+
+### ADR-009: Guests are identified by email
+- **Decision:** Guests are unique on `lower(email)`. A public booking with an existing email reuses that guest but **does not overwrite** stored name or phone. Only staff can edit guest details.
+- **Reason:** This enables reservation history, and an anonymous visitor cannot alter another guest's record.
+
+### ADR-010: Windows development with Docker and LF line endings
+- **Decision:** All services run in Docker Desktop. `.gitattributes` forces LF line endings.
+- **Reason:** Files with Windows CRLF endings break shell scripts and entrypoints inside Linux containers.
