@@ -15,6 +15,8 @@ const KALANARA_MODULES = array(
 	'kalanara-rooms'        => 'rooms-filter.js',
 	'kalanara-booking-page' => 'booking-page.js',
 	'kalanara-confirmation' => 'confirmation.js',
+	'kalanara-consent'      => 'consent.js',
+	'kalanara-map'          => 'map.js',
 );
 
 add_action( 'init', function () {
@@ -46,7 +48,13 @@ add_action( 'wp_head', function () {
 			'confirmation' => kalanara_page_url( 'booking-confirmation' ),
 		),
 		'roomImages' => $images,
+		'ga4'        => array( 'id' => kalanara_ga4_id() ),
 	);
+	$config['urls']['privacy'] = get_privacy_policy_url() ? get_privacy_policy_url() : kalanara_page_url( 'privacy-policy' );
+	// The consent banner (and analytics) only exist when a Measurement ID is set
+	if ( $config['ga4']['id'] ) {
+		kalanara_enqueue( 'kalanara-consent' );
+	}
 	// wp_json_encode escapes "<", so nothing in the data can break out of the <script>
 	wp_print_inline_script_tag( 'window.KALANARA = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ) . ';' );
 }, 1 );

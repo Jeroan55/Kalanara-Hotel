@@ -4,23 +4,24 @@
 
 ```mermaid
 flowchart TB
-    visitor([Hotel visitor]) --> proxy
-    staff([Hotel staff]) --> proxy
+    visitor([Hotel visitor]) -- "localhost:8888" --> wp
+    staff([Hotel staff]) -- "localhost:8081" --> admin
 
-    proxy["Caddy reverse proxy<br/>HTTPS · security headers"]
-
-    proxy -- "/ (all public pages)" --> wp["WordPress<br/>custom 'kalanara' theme<br/>+ kalanara-core plugin"]
-    proxy -- "/api/*" --> api["FastAPI<br/>reservations · availability · auth"]
-    proxy -- "/staff/*" --> admin["Admin dashboard<br/>static HTML · Bootstrap · vanilla JS"]
+    wp["WordPress<br/>custom 'kalanara' theme<br/>+ kalanara-core plugin"]
+    api["FastAPI<br/>reservations · availability · auth<br/>localhost:8000/api"]
+    admin["Staff dashboard<br/>static HTML · vanilla JS"]
 
     wp --> mariadb[(MariaDB<br/>content)]
     api --> pg[(PostgreSQL<br/>reservations)]
 
+    wp -- "room facts (server-side, cached 5 min)" --> api
     wp -. "booking widget JS (browser) calls /api" .-> api
     admin -. "fetch() with httpOnly session cookie" .-> api
     admin -. "room photos via WP REST API" .-> wp
     wp -. "GA4 (only after consent)" .-> ga[[Google Analytics 4]]
 ```
+
+The project runs **locally** in Docker Compose (ADR-014). Each app has its own port, and the API allows exactly those origins through CORS. A public deployment would put one reverse proxy in front, described below.
 
 ## Responsibilities
 
@@ -29,16 +30,19 @@ flowchart TB
 | **WordPress** | Pages, blog, room marketing copy & photos, facilities, promotions, contact info, SEO metadata (Yoast) | Prices, capacity, availability, bookings |
 | **FastAPI + PostgreSQL** | Room types (capacity, base price, size, beds), physical rooms, availability, reservations, guests, staff users | Marketing content |
 | **Admin dashboard** | Staff UI only. No data of its own; everything goes through the API | — |
-| **Caddy** | TLS certificates (automatic HTTPS), routing, security headers, compression | Application logic |
 
 **Linking key:** a WordPress *Room* post with slug `deluxe-room` corresponds to `room_types.slug = 'deluxe-room'`. The room page template renders the WordPress content, and the booking widget fetches live price and availability for that slug from the API.
 
-## Why everything is on one domain
+## Ports locally, one domain in production
 
-All three apps sit behind one origin (`example.com`, `example.com/api`, `example.com/staff`). As a result:
-- The browser treats API calls as same-origin, so there is no CORS configuration to get wrong.
-- Admin authentication can use an **httpOnly, Secure, SameSite=Strict cookie**. JavaScript cannot read the token, so an XSS bug cannot steal it.
+Locally, WordPress (`:8888`), the dashboard (`:8081`) and the API (`:8000`) are separate origins, so the API's CORS allowlist names exactly those three, with credentials allowed only for them.
+
+A public deployment (not part of this project, see ADR-014) would put all three behind one origin (`example.com`, `example.com/api`, `example.com/staff`) with a reverse proxy such as Caddy. Then:
+- API calls are same-origin, so CORS can be switched off entirely.
+- The session cookie also gets the `Secure` flag (already automatic when `APP_ENV=production`).
 - There is one TLS certificate and one place for security headers.
+
+The code is already written for that: the API's public address is a setting (`KALANARA_API_PUBLIC`), the cookie uses `Path=/api`, and the WordPress login limit can trust a proxy's `X-Forwarded-For` header (`KALANARA_TRUSTED_PROXY=1`).
 
 ## Main request flows
 
@@ -55,37 +59,42 @@ All three apps sit behind one origin (`example.com`, `example.com/api`, `example
 4. The response holds the booking reference, and the confirmation page displays it with status **Pending**. No payment is collected. The page states that this is a demo and that the hotel will confirm.
 
 **Staff management**
-Staff log in at `/staff/`. `POST /api/auth/login` sets the session cookie. Every admin endpoint checks the cookie and the user's role.
+Staff log in to the dashboard (`localhost:8081/login.html`). `POST /api/auth/login` sets the session cookie. Every admin endpoint checks the cookie and the user's role.
 
 ## Development environment
 
-The project is developed on **Windows (PowerShell)**, and all services run in **Docker Desktop** as Linux containers. That keeps dev and production identical and avoids installing PostgreSQL, PHP or MariaDB on Windows. Python is also installed locally for the editor, linting and running tests quickly.
+The project is developed on **Windows (PowerShell)**, and all services run in **Docker Desktop** as Linux containers. That avoids installing PostgreSQL, PHP or MariaDB on Windows. Tests run inside the API container (`docker compose exec api pytest`) and on every push to GitHub (`.github/workflows/ci.yml`).
 
 ## Repository layout
 
 ```
 kalanara-hotel/
-├── backend/                 FastAPI service (Phase 3)
+├── backend/                    FastAPI service
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── core/            config.py, security.py
-│   │   ├── database/        session.py, base.py
-│   │   ├── models/          user, guest, room (room_type, room, amenity), reservation
-│   │   ├── schemas/         Pydantic request/response models
-│   │   ├── routers/         auth, rooms, availability, reservations, guests, dashboard
-│   │   └── services/        availability_service.py, booking_service.py
-│   ├── tests/
-│   ├── alembic/
-│   ├── requirements.txt
+│   │   ├── main.py             app, middleware, security headers
+│   │   ├── core/               config, auth, security, errors, rate limiting
+│   │   ├── database/           session, base classes
+│   │   ├── models/             user, guest, room (room type, room, amenity), reservation
+│   │   ├── schemas/            Pydantic request/response models
+│   │   ├── routers/            health, auth, rooms, availability, reservations, guests, admin
+│   │   ├── services/           availability, booking, reservation admin, stats
+│   │   ├── seed.py             demo rooms and reservations
+│   │   └── create_admin.py     first staff account
+│   ├── alembic/                database migrations
+│   ├── tests/                  pytest suite (64 tests, real PostgreSQL)
+│   ├── requirements*.txt
 │   └── Dockerfile
-├── frontend-prototype/      Static HTML/CSS/JS pages (Phase 2); become the WP theme in Phase 6
-├── admin/                   Staff dashboard (Phase 5)
+├── frontend-prototype/         static HTML/CSS/JS design prototype (became the WP theme)
+├── admin/                      staff dashboard (static HTML + ES modules)
 ├── wordpress/
-│   ├── themes/kalanara/     Custom block theme (Phase 6)
-│   └── plugins/kalanara-core/  Room post type, booking widget block (Phase 6)
-├── deploy/                  Caddyfile, backup scripts (Phases 7–8)
-├── docs/                    architecture, database, decisions, brand, screenshots
-├── docker-compose.yml       (Phase 3; grows each phase)
+│   ├── themes/kalanara/        classic PHP theme + theme.json + block patterns
+│   ├── plugins/kalanara-core/  room/offer post types, shortcodes, API client, SEO, security
+│   ├── content/                page and post content (block markup) used by setup
+│   └── scripts/                setup.sh (WP-CLI), Contact Form 7 and Yoast setup
+├── scripts/                    backup.sh, restore.sh
+├── docs/                       architecture, database, decisions, security, SEO, analytics…
+├── .github/workflows/ci.yml    tests and checks on every push
+├── docker-compose.yml
 ├── .env.example
 └── README.md
 ```

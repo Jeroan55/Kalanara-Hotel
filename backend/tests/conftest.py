@@ -89,3 +89,12 @@ def users(db: Session) -> dict[str, User]:
 def login_as(client: TestClient, user: User, password: str = TEST_PASSWORD):
     """Log the test client in; the session cookie is kept for later requests."""
     return client.post("/api/auth/login", json={"username": user.username, "password": password})
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """Every test starts with empty rate-limit counters."""
+    from app.core.rate_limit import limiter
+    limiter.reset()
+    yield
+    limiter.reset()

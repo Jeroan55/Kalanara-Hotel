@@ -32,6 +32,7 @@ class ApiError(Exception):
         if code:
             self.code = code
         self.details = [{"field": field, "message": message}] if field else []
+        self.headers: dict[str, str] = {}
 
 
 class NotFoundError(ApiError):
@@ -66,7 +67,8 @@ def error_body(code: str, message: str, details: list | None = None) -> dict:
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def handle_api_error(request: Request, exc: ApiError) -> JSONResponse:
-        return JSONResponse(status_code=exc.status_code, content=error_body(exc.code, exc.message, exc.details))
+        return JSONResponse(status_code=exc.status_code, content=error_body(exc.code, exc.message, exc.details),
+                            headers=exc.headers or None)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:

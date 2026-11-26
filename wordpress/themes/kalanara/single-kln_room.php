@@ -15,6 +15,20 @@ while ( have_posts() ) :
 	$room  = get_post();
 	$facts = kalanara_room_facts( $room );
 	$view  = get_post_meta( $room->ID, 'kalanara_view', true );
+	if ( $facts ) {
+		// Analytics event for consent.js: room facts only, nothing personal
+		$event = array(
+			'currency' => 'IDR',
+			'value'    => (float) $facts['base_price'],
+			'items'    => array( array(
+				'item_id'       => kalanara_room_api_slug( $room ),
+				'item_name'     => get_the_title( $room ),
+				'item_category' => 'room',
+				'price'         => (float) $facts['base_price'],
+			) ),
+		);
+		printf( '<div hidden data-track="view_item" data-track-params="%s"></div>', esc_attr( wp_json_encode( $event ) ) );
+	}
 	?>
 	<div class="container">
 		<section class="room-hero" aria-labelledby="page-title">

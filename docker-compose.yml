@@ -3,7 +3,7 @@
 #
 # Values like ${POSTGRES_DB} come from the .env file next to this file.
 # Start:  docker compose up --build      Stop:  docker compose down
-# Caddy (reverse proxy + HTTPS) is added in Phase 8.
+# Runs locally only; every port listens on 127.0.0.1 (see docs/decisions.md, ADR-014).
 
 name: kalanara
 
@@ -47,7 +47,7 @@ services:
       # Windows folders mounted into Docker don't send file-change events reliably;
       # polling makes --reload notice your edits.
       WATCHFILES_FORCE_POLLING: "true"
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --no-server-header
 
   # ---------------- WordPress (Phase 6) ----------------
   wp-db:
@@ -67,7 +67,7 @@ services:
       retries: 20
 
   wordpress:
-    # No version number = the current WordPress (pin an exact version for production, Phase 8)
+    # No version number = the current WordPress (a public deployment would pin an exact version, see ADR-014)
     image: wordpress:php8.3-apache
     restart: unless-stopped
     depends_on:
@@ -84,6 +84,9 @@ services:
       KALANARA_API_PUBLIC: ${KALANARA_API_PUBLIC:-http://localhost:8000/api}
       # ...while WordPress's PHP calls it inside Docker's network
       KALANARA_API_INTERNAL: http://api:8000/api
+      # Defaults for Appearance → Customize → Hotel details (editors can override there)
+      GA4_MEASUREMENT_ID: ${GA4_MEASUREMENT_ID:-}
+      MAP_EMBED_QUERY: ${MAP_EMBED_QUERY:-Monas, Jakarta}
       WORDPRESS_CONFIG_EXTRA: |
         define('DISALLOW_FILE_EDIT', true);        // no code editing from wp-admin
         define('WP_ENVIRONMENT_TYPE', 'local');

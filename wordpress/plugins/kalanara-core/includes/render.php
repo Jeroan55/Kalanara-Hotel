@@ -202,10 +202,20 @@ function kalanara_render_contact_details(): string {
 	return (string) ob_get_clean();
 }
 
-/** Map placeholder; becomes a configurable Google Maps embed in Phase 7. */
+/**
+ * Google Map, loaded only when the visitor clicks (privacy: no request to
+ * Google before that). Location: Appearance → Customize → Hotel details.
+ */
 function kalanara_render_map(): string {
-	return '<div class="location__map"><p>' . esc_html__( 'Interactive map goes here.', 'kalanara' ) . '<br>'
-		. esc_html__( 'Added in Phase 7 as a Google Maps embed with a configurable demo location.', 'kalanara' ) . '</p></div>';
+	kalanara_enqueue( 'kalanara-map' );
+	$query = kalanara_contact( 'map_query' );
+	$link  = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $query );
+	return '<div class="location__map" data-map data-map-query="' . esc_attr( $query ) . '">'
+		. '<p>' . esc_html__( 'Demo location:', 'kalanara' ) . ' <strong>' . esc_html( $query ) . '</strong></p>'
+		. '<button class="btn btn--outline" type="button" data-map-load>' . esc_html__( 'Show map', 'kalanara' ) . '</button>'
+		. '<p class="location__map-note">' . esc_html__( 'Loads Google Maps, which may set cookies.', 'kalanara' )
+		. ' <a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open in Google Maps', 'kalanara' ) . '</a></p>'
+		. '</div>';
 }
 
 /** Booking page (guest details) — markup used by booking-page.js. */

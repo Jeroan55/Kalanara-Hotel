@@ -146,3 +146,29 @@
 .contact-column > h2, .contact-form-card > h2 { font-size: var(--step-2); }
 .contact-form-card > p { color: var(--muted); margin-block: var(--space-xs) var(--space-l); }
 .getting-here__text .nearby { margin-top: var(--space-l); }
+
+/* ---------- Cookie consent banner (Phase 7) ---------- */
+.consent {
+  position: fixed; left: var(--space-m); right: var(--space-m); bottom: var(--space-m); z-index: 100;
+  display: grid; gap: var(--space-m); max-width: 720px; margin-inline: auto;
+  padding: var(--space-l); background: var(--night); color: var(--on-dark);
+  border-radius: var(--radius); box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.6);
+}
+.consent h2 { font-size: var(--step-1); }
+.consent p { font-size: var(--step--1); color: var(--on-dark-muted); }
+.consent a { color: var(--on-dark); }
+.consent__actions { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.consent__actions .btn { flex: 1 1 10rem; }              /* both choices equally big */
+.consent .btn--outline { color: var(--white); border-color: rgb(255 255 255 / 0.7); }
+.consent .btn--outline:hover { background: var(--white); color: var(--ink); }
+.consent :focus-visible { outline-color: var(--on-dark); }
+@media (min-width: 48em) { .consent { grid-template-columns: 1fr auto; align-items: center; } .consent__actions { flex-wrap: nowrap; } }
+.site-footer__links { display: flex; gap: var(--space-m); }
+.link-button { padding: 0; border: 0; background: none; color: var(--on-dark); font: inherit; text-decoration: none; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+
+/* ---------- Click-to-load map ---------- */
+.location__map { align-content: center; justify-items: center; gap: var(--space-s); }
+.location__map-note { font-size: 0.8rem; }
+.location__iframe { width: 100%; min-height: 320px; border: 0; }
+.location__map:has(.location__iframe) { padding: 0; background: none; }

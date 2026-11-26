@@ -38,7 +38,7 @@ Short records of decisions that shape the architecture. Each one states the cont
 - **Why:** The staff area handles guests' personal data, so it loads **no code from other websites**. That shrinks the supply-chain risk and lets a strict Content-Security-Policy work (Phase 7). The needed charts are simple, and the brand styles already exist. Every chart also has a "Show as table" version for screen readers.
 - **Trade-off:** There is more hand-written DOM and CSS code than with a framework. All page content is built with a small `h()` helper that inserts text safely, never `innerHTML`, so guest-typed text can't run as code.
 
-### ADR-008: Caddy as reverse proxy
+### ADR-008: Caddy as reverse proxy (superseded by ADR-014)
 - **Decision:** Use Caddy instead of Nginx + Certbot.
 - **Reason:** Automatic HTTPS certificates and renewal with a ~20-line config. That means less to break, and it's easy to explain.
 
@@ -59,3 +59,12 @@ Short records of decisions that shape the architecture. Each one states the cont
 - **Decision:** WordPress Room posts hold marketing content only. Price, capacity, beds, size and amenities are fetched from the API and cached for 5 minutes.
 - **Why:** There's one source of truth. A price changed in the staff dashboard can't disagree with the website.
 - **Trade-off:** Room pages depend on the API for those facts. They still render without them, and the failure is cached briefly.
+
+### ADR-013: Content-Security-Policy: enforced on the dashboard, report-only on WordPress
+- **Decision:** The staff dashboard (only our own code) enforces a strict CSP. WordPress sends the same kind of policy in report-only mode.
+- **Why:** WordPress plugins inject scripts we can't fully check without a running site. Report-only shows violations without risking a broken booking page. Enforce it once the console is clean (`docs/security.md`).
+
+### ADR-014: Run locally; no public hosting
+- **Decision:** The project runs on the developer's computer with Docker Compose and is presented through this GitHub repository: README, screenshots, a demo video and CI. There is no public server, so the reverse proxy from ADR-008 was not built.
+- **Why:** Paid hosting isn't needed to show the work. A recording and a repository anyone can run with one `docker compose up` are what reviewers use. It also means no public login pages and no real guest data anywhere.
+- **What deployment would add:** one reverse proxy (e.g. Caddy) with HTTPS in front of all three apps, pinned image versions, `APP_ENV=production` (secure cookies, startup refuses weak secrets), uvicorn `--proxy-headers`, `KALANARA_TRUSTED_PROXY=1`, the WordPress CSP switched to enforced, and a daily `backup.sh` cron job. The application code already supports all of these settings.

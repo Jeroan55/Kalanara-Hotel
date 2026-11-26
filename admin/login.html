@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <!-- Content-Security-Policy: this page may only run our own scripts and talk to our own API.
+       localhost entries are for development; in production everything is 'self'. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: http://localhost:8888 http://127.0.0.1:8888; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:8888 http://127.0.0.1:8888; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Log in | Kalanara Staff</title>
   <link rel="stylesheet" href="css/admin.css">
   <script type="module" src="js/login.js"></script>

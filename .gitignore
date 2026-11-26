@@ -29,6 +29,9 @@ wordpress/core/
 *.dump
 backups/
 
+# ---- Original photo downloads (only the prepared .webp files are committed) ----
+photos-in/
+
 # ---- OS / editor ----
 .DS_Store
 Thumbs.db

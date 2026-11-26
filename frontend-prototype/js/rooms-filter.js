@@ -9,6 +9,7 @@
    ========================================================= */
 import { api } from "./api.js";
 import { URLS } from "./config.js";
+import { daysAhead, track } from "./analytics.js";
 import { formatMoney, formatShortDate, plural, readStay } from "./format.js";
 
 const list = document.querySelector("[data-room-list]");
@@ -91,6 +92,11 @@ if (list) {
       `${formatShortDate(data.check_in)} – ${formatShortDate(data.check_out)} · ${plural(data.guests, "guest")}`;
     emptyState.hidden = bookable > 0;
     setLiveStatus("Live availability and prices for your dates.", "ok");
+    // Anonymous search facts only: no personal data (see analytics.js)
+    track("search_availability", {
+      nights: data.nights, guests: data.guests, rooms: data.rooms,
+      days_ahead: daysAhead(data.check_in), room_types_available: bookable,
+    });
     sortCards();
     highlightRequestedRoom();
   }

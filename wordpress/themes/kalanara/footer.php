@@ -60,9 +60,14 @@ $socials = array_filter( array(
 		</div>
 		<div class="site-footer__bottom">
 			<p>© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. <?php esc_html_e( 'A fictional hotel created as an independent portfolio project.', 'kalanara' ); ?></p>
-			<?php if ( get_privacy_policy_url() ) : ?>
-				<p><a href="<?php echo esc_url( get_privacy_policy_url() ); ?>"><?php esc_html_e( 'Privacy', 'kalanara' ); ?></a></p>
-			<?php endif; ?>
+			<p class="site-footer__links">
+				<?php if ( get_privacy_policy_url() ) : ?>
+					<a href="<?php echo esc_url( get_privacy_policy_url() ); ?>"><?php esc_html_e( 'Privacy', 'kalanara' ); ?></a>
+				<?php endif; ?>
+				<?php if ( function_exists( 'kalanara_ga4_id' ) && kalanara_ga4_id() ) : ?>
+					<button class="link-button" type="button" data-cookie-settings><?php esc_html_e( 'Cookie settings', 'kalanara' ); ?></button>
+				<?php endif; ?>
+			</p>
 		</div>
 	</div>
 </footer>

@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth import require_admin, require_staff
 from app.core.errors import NotFoundError
+from app.core.rate_limit import BOOKINGS_PER_IP, LOOKUPS_PER_IP, rate_limit
 from app.database.session import get_db
 from app.models import Guest, Reservation, ReservationStatus, User
 from app.schemas.reservation import (ReservationAdminOut, ReservationCreate, ReservationOut,
@@ -30,13 +31,15 @@ router = APIRouter(prefix="/reservations", tags=["reservations"])
 
 
 @router.post("", response_model=ReservationOut, status_code=status.HTTP_201_CREATED,
-             summary="Request a reservation (status: pending)")
+             summary="Request a reservation (status: pending)",
+             dependencies=[Depends(rate_limit("booking", *BOOKINGS_PER_IP))])
 def request_reservation(data: ReservationCreate, db: Session = Depends(get_db)) -> ReservationOut:
     reservation = create_reservation(db, data)
     return ReservationOut.model_validate(reservation)
 
 
-@router.get("/lookup", response_model=ReservationOut, summary="Find your booking by reference and email")
+@router.get("/lookup", response_model=ReservationOut, summary="Find your booking by reference and email",
+            dependencies=[Depends(rate_limit("lookup", *LOOKUPS_PER_IP))])
 def lookup_reservation(
     reference: str = Query(min_length=6, max_length=12, examples=["KLN-7K3M9Q"]),
     email: EmailStr = Query(examples=["ayu@example.com"]),

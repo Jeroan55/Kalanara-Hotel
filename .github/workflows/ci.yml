@@ -1,0 +1,76 @@
+# Runs on GitHub's servers on every push and pull request (free for public repositories).
+# File: .github/workflows/ci.yml
+#
+# backend: the full pytest suite against a real PostgreSQL 16, like `docker compose exec api pytest`.
+# checks:  PHP and shell syntax, and that the JS modules shared by the prototype and the
+#          WordPress plugin are still identical copies.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kalanara_ci
+          POSTGRES_USER: kalanara_ci
+          # Throwaway database that exists only for this CI run; not a real credential.
+          POSTGRES_PASSWORD: ci-only-throwaway-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kalanara_ci -d kalanara_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      APP_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: kalanara_ci
+      POSTGRES_USER: kalanara_ci
+      POSTGRES_PASSWORD: ci-only-throwaway-password
+      API_SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # same as backend/Dockerfile
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Create the database tables
+        run: alembic upgrade head
+      - name: Run tests
+        run: pytest
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax (theme, plugin, setup scripts)
+        run: find wordpress -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Shell script syntax
+        run: for f in scripts/*.sh wordpress/scripts/*.sh; do bash -n "$f" && echo "OK $f"; done
+      - name: Shared JS modules are identical in the prototype and the plugin
+        run: |
+          status=0
+          for f in wordpress/plugins/kalanara-core/assets/js/*.js; do
+            if ! cmp -s "$f" "frontend-prototype/js/$(basename "$f")"; then
+              echo "::error file=$f::differs from frontend-prototype/js/$(basename "$f")"
+              status=1
+            fi
+          done
+          exit $status

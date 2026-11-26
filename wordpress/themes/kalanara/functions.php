@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KALANARA_THEME_VERSION', '1.0.0' );
+define( 'KALANARA_THEME_VERSION', '1.1.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );          // WordPress (and Yoast) manage <title>
@@ -52,6 +52,23 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 	wp_enqueue_script_module( 'kalanara-main', get_theme_file_uri( 'assets/js/main.js' ), array(), KALANARA_THEME_VERSION );
 } );
+
+/* ---------- Performance ---------- */
+// Emoji support script + styles: ~15 KB on every page; modern devices show emoji natively
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+remove_action( 'admin_print_styles', 'print_emoji_styles' );
+add_filter( 'emoji_svg_url', '__return_false' );
+
+// Start downloading the fonts immediately (only if they've been added to assets/fonts)
+add_action( 'wp_head', function () {
+	foreach ( array( 'jost-variable.woff2', 'cormorant-garamond-500.woff2' ) as $font ) {
+		if ( file_exists( get_theme_file_path( 'assets/fonts/' . $font ) ) ) {
+			printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/' . $font ) ) );
+		}
+	}
+}, 2 );
 
 /* Menu links get the prototype's class, so the existing CSS styles them. */
 add_filter( 'nav_menu_link_attributes', function ( array $atts, $item, $args ) {

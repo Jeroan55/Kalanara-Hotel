@@ -7,8 +7,9 @@ reverse proxy sends example.com/api/* to this service.
 """
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
@@ -24,7 +25,7 @@ logging.basicConfig(
 app = FastAPI(
     title="Kalanara Reservation API",
     summary="Room availability and reservations for Kalanara City Hotel (portfolio demo).",
-    version="0.3.0",
+    version="0.4.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
@@ -40,6 +41,28 @@ if not settings.is_production:
         allow_headers=["Content-Type"],
         allow_credentials=True,  # lets the staff dashboard send its session cookie
     )
+
+# Compress larger responses (e.g. the reservation list): less data, faster on mobile
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+PRIVATE_PREFIXES = ("/api/auth", "/api/admin", "/api/reservations", "/api/guests")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Headers that tell browsers to apply extra protections to every API response."""
+    response = await call_next(request)
+    headers = response.headers
+    headers.setdefault("X-Content-Type-Options", "nosniff")  # never guess a different content type
+    headers.setdefault("Referrer-Policy", "no-referrer")
+    headers.setdefault("X-Frame-Options", "DENY")             # can't be embedded in other sites' frames
+    if not request.url.path.startswith(("/api/docs", "/api/redoc")):
+        # JSON never needs to load anything; the Swagger page does (scripts from a CDN)
+        headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+    if request.url.path.startswith(PRIVATE_PREFIXES):
+        headers["Cache-Control"] = "no-store"  # guest data must never sit in a browser/proxy cache
+    return response
+
 
 register_error_handlers(app)
 

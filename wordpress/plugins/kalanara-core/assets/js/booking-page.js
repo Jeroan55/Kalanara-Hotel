@@ -8,6 +8,7 @@
    ========================================================= */
 import { api } from "./api.js";
 import { ROOM_IMAGES, URLS } from "./config.js";
+import { track } from "./analytics.js";
 import { formatDate, formatMoney, plural, readStay } from "./format.js";
 
 const page = document.querySelector("[data-booking-page]");
@@ -60,6 +61,10 @@ async function init() {
     renderSummary(result, data);
     setupForm(result, data);
     showState("form");
+    track("begin_checkout", {
+      currency: "IDR", value: result.total_price,
+      items: [{ item_id: result.room_type.slug, item_name: result.room_type.name, price: result.price_per_night, quantity: data.rooms }],
+    });
   }
 }
 
@@ -152,6 +157,11 @@ function setupForm(result, data) {
     setLoading(true);
     try {
       const reservation = await api.createReservation(body);
+      // The booking itself, without the reference or any guest details
+      track("booking_request", {
+        currency: "IDR", value: reservation.total_price, room_type: result.room_type.slug,
+        nights: reservation.nights, guests: reservation.number_of_guests, rooms: reservation.number_of_rooms,
+      });
       try {
         // Hand the result to the confirmation page without putting personal data in the URL
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(reservation));

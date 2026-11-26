@@ -48,7 +48,7 @@ wp option update default_comment_status closed
 wp option update default_ping_status closed
 wp option update uploads_use_yearmonth_folders 0
 wp rewrite structure '/%postname%/' --quiet
-# Local development: ask search engines not to index (switched on in Phase 8 for the live site)
+# Local development: ask search engines not to index (switch off if the site is ever published)
 wp option update blog_public 0
 
 say "Plugins and theme"

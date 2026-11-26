@@ -32,6 +32,8 @@ require_once KALANARA_CORE_DIR . 'includes/render.php';
 require_once KALANARA_CORE_DIR . 'includes/shortcodes.php';
 require_once KALANARA_CORE_DIR . 'includes/assets.php';
 require_once KALANARA_CORE_DIR . 'includes/admin-columns.php';
+require_once KALANARA_CORE_DIR . 'includes/seo.php';
+require_once KALANARA_CORE_DIR . 'includes/security.php';
 
 // Pretty URLs like /rooms/deluxe-room/ need WordPress to rebuild its URL rules once.
 register_activation_hook( __FILE__, function () {
