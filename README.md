@@ -51,7 +51,6 @@ A boutique hotel website with its own reservation system: **WordPress** for the 
 | ![WordPress block editor with Kalanara patterns](docs/screenshots/wp-editor.png) | ![Swagger API documentation](docs/screenshots/api-docs.png) |
 | **WordPress editor** with Kalanara patterns | **API documentation** (Swagger UI) |
 
-<p align="center"><img src="docs/screenshots/mobile.png" alt="Kalanara on a phone" width="300"></p>
 
 ## Technology
 
