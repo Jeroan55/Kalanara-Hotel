@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": false,
+    "color": {
+      "custom": false,
+      "customGradient": false,
+      "defaultPalette": false,
+      "defaultGradients": false,
+      "palette": [
+        { "slug": "ink", "color": "#1f1c19", "name": "Ink" },
+        { "slug": "paper", "color": "#faf8f5", "name": "Paper" },
+        { "slug": "stone", "color": "#efeae2", "name": "Stone" },
+        { "slug": "night", "color": "#2b2724", "name": "Night" },
+        { "slug": "brass-deep", "color": "#7a5a2e", "name": "Brass (text-safe)" }
+      ]
+    },
+    "typography": {
+      "customFontSize": false,
+      "dropCap": false,
+      "fontFamilies": [
+        { "slug": "display", "name": "Display (serif)", "fontFamily": "\"Cormorant Garamond\", Garamond, \"Times New Roman\", serif" },
+        { "slug": "body", "name": "Body (sans)", "fontFamily": "\"Jost\", \"Segoe UI\", system-ui, sans-serif" }
+      ],
+      "fontSizes": [
+        { "slug": "small", "size": "0.875rem", "name": "Small" },
+        { "slug": "normal", "size": "1.0625rem", "name": "Normal" },
+        { "slug": "large", "size": "1.45rem", "name": "Large" }
+      ]
+    },
+    "spacing": { "blockGap": null, "customSpacingSize": false },
+    "layout": { "contentSize": "720px", "wideSize": "1200px" }
+  }
+}

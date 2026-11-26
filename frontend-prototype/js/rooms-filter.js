@@ -8,6 +8,7 @@
    is always usable.
    ========================================================= */
 import { api } from "./api.js";
+import { URLS } from "./config.js";
 import { formatMoney, formatShortDate, plural, readStay } from "./format.js";
 
 const list = document.querySelector("[data-room-list]");
@@ -99,7 +100,7 @@ if (list) {
       room_type: slug, check_in: data.check_in, check_out: data.check_out,
       guests: String(data.guests), rooms: String(data.rooms),
     });
-    return `book.html?${params}`;
+    return `${URLS.book}?${params}`;
   }
 
   /* ---------- fallback mode (no dates, or API unavailable) ---------- */

@@ -7,16 +7,11 @@
    loading -> form, or missing / unavailable / error.
    ========================================================= */
 import { api } from "./api.js";
+import { ROOM_IMAGES, URLS } from "./config.js";
 import { formatDate, formatMoney, plural, readStay } from "./format.js";
 
 const page = document.querySelector("[data-booking-page]");
 const STORAGE_KEY = "kalanara:booking";
-const ROOM_IMAGES = {
-  "deluxe-room": "images/room-deluxe.webp",
-  "executive-suite": "images/room-executive.webp",
-  "family-suite": "images/room-family.webp",
-  "presidential-suite": "images/room-presidential.webp",
-};
 
 /* Client-side checks mirror the API's rules, for instant feedback.
    The API checks everything again: this is convenience, not security. */
@@ -78,14 +73,16 @@ function showState(name, message) {
   page.querySelectorAll("[data-back-to-rooms]").forEach((a) => {
     const params = new URLSearchParams(window.location.search);
     params.delete("room_type");
-    a.href = `rooms.html?${params}`;
+    a.href = `${URLS.rooms}?${params}`;
   });
 }
 
 function renderSummary(result, data) {
   const set = (field, text) => { page.querySelector(`[data-summary="${field}"]`).textContent = text; };
   const image = page.querySelector("[data-summary-image]");
-  image.src = ROOM_IMAGES[result.room_type.slug] ?? "images/room-deluxe.webp";
+  const src = ROOM_IMAGES[result.room_type.slug];
+  image.hidden = !src;
+  if (src) image.src = src;
   image.alt = `${result.room_type.name} at Kalanara`;
   set("room", result.room_type.name);
   set("check_in", `${formatDate(data.check_in)}, from 14:00`);
@@ -159,7 +156,7 @@ function setupForm(result, data) {
         // Hand the result to the confirmation page without putting personal data in the URL
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(reservation));
       } catch { /* storage blocked: the confirmation page falls back to lookup */ }
-      window.location.assign(`confirmation.html?ref=${encodeURIComponent(reservation.booking_reference)}`);
+      window.location.assign(`${URLS.confirmation}?ref=${encodeURIComponent(reservation.booking_reference)}`);
     } catch (err) {
       sending = false;
       setLoading(false);

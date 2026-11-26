@@ -1,0 +1,148 @@
+/* =========================================================
+   WordPress-specific styles: core blocks, blog, accessibility
+   helpers WordPress expects. Loaded after the prototype's CSS.
+   File: wordpress/themes/kalanara/assets/css/wp.css
+   ========================================================= */
+
+/* ---------- WordPress conventions ---------- */
+.screen-reader-text {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.screen-reader-text:focus {
+  clip: auto; width: auto; height: auto;
+  z-index: 1000; padding: var(--space-s) var(--space-m);
+  background: var(--ink); color: var(--white);
+}
+.aligncenter { margin-inline: auto; }
+.alignwide { max-width: var(--container); margin-inline: auto; }
+.section--tight { padding-block: var(--space-xl) var(--space-section); }
+
+/* ---------- Core blocks used to build the designed sections ---------- */
+/* Remove WordPress's default spacing; the section CSS controls layout */
+.wp-block-group, .wp-block-image, .wp-block-buttons, .wp-block-columns, .wp-block-quote { margin: 0; }
+.wp-block-image img { display: block; }
+.wp-block-image figcaption { margin-top: var(--space-xs); font-size: var(--step--1); color: var(--muted); }
+
+/* Buttons from the block editor look like the prototype's buttons.
+   Two classes (higher specificity) beat WordPress's default button styles. */
+.wp-block-buttons { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.wp-block-button .wp-block-button__link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0.75rem 1.75rem;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--brass-deep); color: var(--white);
+  font-family: var(--font-body); font-size: var(--step--1); font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.wp-block-button .wp-block-button__link:hover { background: var(--ink); color: var(--white); }
+.wp-block-button.is-style-outline .wp-block-button__link { background: transparent; border-color: currentColor; color: var(--ink); }
+.wp-block-button.is-style-outline .wp-block-button__link:hover { background: var(--ink); color: var(--paper); }
+/* On dark photo/night sections, buttons are light */
+:is(.hero, .cta, .section--night) .wp-block-button .wp-block-button__link { background: transparent; border-color: rgb(255 255 255 / 0.7); color: var(--white); }
+:is(.hero, .cta, .section--night) .wp-block-button .wp-block-button__link:hover { background: var(--white); color: var(--ink); }
+
+/* Hero and CTA photos fill their section */
+.hero > .wp-block-image, .cta > .wp-block-image { position: absolute; inset: 0; z-index: -2; }
+.hero > .wp-block-image img, .cta > .wp-block-image img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Reviews built from Quote blocks */
+.reviews .review { display: grid; gap: var(--space-m); align-content: start; padding: var(--space-xl) var(--space-l); border-top: 1px solid var(--brass); }
+.reviews .wp-block-quote { border: 0; padding: 0; }
+.reviews .wp-block-quote p { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.4; }
+.reviews .wp-block-quote cite { display: block; margin-top: var(--space-s); font-style: normal; font-size: var(--step--1); color: var(--muted); }
+.reviews .review__stars { color: var(--brass-deep); letter-spacing: 0.2em; }
+
+/* "Nearby" list: place name left, travel time right (time is the <em>) */
+.nearby li em { font-style: normal; color: var(--muted); text-align: right; white-space: nowrap; }
+
+/* Facility rows on the Facilities page */
+.feature .wp-block-image img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.feature__details.wp-block-list { list-style: none; padding: var(--space-m) 0 0; border-top: 1px solid var(--line); font-size: var(--step--1); display: grid; gap: 0.35rem; }
+.feature__details strong { font-weight: 500; color: var(--muted); margin-right: 0.5rem; }
+
+/* Section heading groups */
+.section-head > * { margin: 0; }
+
+/* ---------- Text pages and articles ---------- */
+.entry-content { max-width: 760px; }
+.entry-content > * + * { margin-top: var(--space-m); }
+.entry-content h2 { font-size: var(--step-2); margin-top: var(--space-xl); }
+.entry-content h3 { font-size: var(--step-1); margin-top: var(--space-l); }
+.entry-content ul, .entry-content ol { padding-left: 1.3rem; display: grid; gap: 0.35rem; }
+.entry-content a { color: var(--brass-deep); }
+.entry-content blockquote { padding-left: var(--space-l); border-left: 2px solid var(--brass); font-family: var(--font-display); font-size: var(--step-1); }
+.entry-content img { height: auto; }
+.entry-content .wp-block-image { margin-block: var(--space-l); }
+.entry-content table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+.entry-content th, .entry-content td { padding: 0.5rem; border-bottom: 1px solid var(--line); text-align: left; }
+.post-meta { font-size: var(--step--1); color: var(--muted); }
+.post-feature img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.post-navigation { margin-top: var(--space-2xl); padding-top: var(--space-l); border-top: 1px solid var(--line); }
+.post-navigation .nav-links { display: grid; gap: var(--space-m); }
+.post-navigation a { display: grid; gap: 0.25rem; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-size: var(--step-1); }
+.post-navigation .eyebrow { margin: 0; }
+@media (min-width: 40em) { .post-navigation .nav-links { grid-template-columns: 1fr 1fr; } .nav-next { text-align: right; } }
+
+/* ---------- Journal listing ---------- */
+.journal-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-m); margin-bottom: var(--space-xl); }
+.jump-links a[aria-current] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.search-form { display: flex; gap: var(--space-xs); }
+.search-form input { min-height: 48px; padding: 0.5rem 0.85rem; border: 1px solid #8a8073; border-radius: var(--radius); background: var(--white); }
+.post-grid { display: grid; gap: var(--space-l); }
+@media (min-width: 40em) { .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64em) { .post-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.post-card { display: grid; grid-template-rows: auto 1fr; background: var(--white); border: 1px solid var(--line); }
+.post-card__media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.post-card__body { display: grid; align-content: start; gap: var(--space-s); padding: var(--space-l); }
+.post-card__meta { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+.post-card__title { font-size: var(--step-1); }
+.post-card__title a { color: inherit; text-decoration: none; }
+.post-card__title a:hover { text-decoration: underline; }
+.pagination .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); margin-top: var(--space-xl); }
+.pagination .page-numbers { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); text-decoration: none; }
+.pagination .page-numbers.current { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+/* ---------- Room page and booking pages inside WordPress ---------- */
+.room-feature-image { margin-top: var(--space-xl); }
+.room-feature-image img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+@media (max-width: 40em) { .room-feature-image img { aspect-ratio: 4 / 3; } }
+.confirm__title { font-size: var(--step-3); }
+.confirm__title:focus { outline: none; }
+.contact-details { display: grid; gap: var(--space-l); }
+
+/* ---------- Contact Form 7 in the house style ---------- */
+.wpcf7-form { display: grid; gap: var(--space-l); }
+.wpcf7-form label { display: grid; gap: 0.35rem; font-size: var(--step--1); font-weight: 500; }
+.wpcf7-form input:not([type="checkbox"]):not([type="submit"]), .wpcf7-form select, .wpcf7-form textarea {
+  width: 100%; min-height: 48px; padding: 0.65rem 0.85rem;
+  border: 1px solid #8a8073; border-radius: var(--radius); background: var(--white); font-size: 1rem; font-weight: 400;
+}
+.wpcf7-form textarea { min-height: 160px; }
+.wpcf7-form .wpcf7-acceptance label { display: flex; gap: var(--space-s); font-weight: 400; }
+.wpcf7-form .wpcf7-not-valid { border-color: var(--error) !important; box-shadow: inset 3px 0 0 var(--error); }
+.wpcf7-not-valid-tip { font-size: 0.85rem; color: var(--error); margin-top: 0.25rem; }
+.wpcf7-form .wpcf7-submit { justify-self: start; min-height: 48px; padding: 0.75rem 1.75rem; border: 0; border-radius: var(--radius); background: var(--brass-deep); color: var(--white); font-size: var(--step--1); font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; }
+.wpcf7-form .wpcf7-submit:hover { background: var(--ink); }
+.wpcf7 form .wpcf7-response-output { margin: 0; padding: var(--space-m) var(--space-l); border: 0; border-left: 3px solid var(--success); background: #eef5ef; }
+.wpcf7 form.invalid .wpcf7-response-output, .wpcf7 form.failed .wpcf7-response-output { border-left-color: var(--error); background: #fbeeec; }
+
+/* ---------- Designed sections rebuilt from Group blocks ---------- */
+.wp-block-buttons.section-foot { justify-content: center; margin-top: var(--space-xl); }
+.principles .principle { display: grid; gap: var(--space-s); padding-top: var(--space-l); border-top: 1px solid var(--brass); }
+.stat-band .stat { display: flex; flex-direction: column; gap: 0.3rem; }
+.stat-band .stat__value { font-family: var(--font-display); font-size: var(--step-4); line-height: 1; }
+.stat-band .stat__label { color: var(--muted); font-size: var(--step--1); }
+.attractions .attraction { display: grid; gap: 0.25rem; padding-block: var(--space-m); border-bottom: 1px solid var(--line); }
+.attractions .attraction h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-m); font-size: var(--step-1); }
+.attractions .attraction h3 em { font-family: var(--font-body); font-style: normal; font-size: var(--step--1); color: var(--brass-deep); white-space: nowrap; }
+.attractions .attraction p { color: var(--muted); font-size: var(--step--1); }
+.jump-links.wp-block-list { padding: 0; list-style: none; margin-bottom: var(--space-2xl); }
+.contact-column { display: grid; gap: var(--space-l); align-content: start; }
+.contact-column > h2, .contact-form-card > h2 { font-size: var(--step-2); }
+.contact-form-card > p { color: var(--muted); margin-block: var(--space-xs) var(--space-l); }
+.getting-here__text .nearby { margin-top: var(--space-l); }

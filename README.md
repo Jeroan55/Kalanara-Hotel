@@ -43,6 +43,12 @@ docker compose exec api python -m app.create_admin                # first admin 
 - API documentation (Swagger UI): http://localhost:8000/api/docs
 - Static website prototype: `cd frontend-prototype && python -m http.server 8080`, then http://localhost:8080
 - Staff dashboard: `cd admin && python -m http.server 8081`, then http://localhost:8081/login.html
+- **WordPress website** (after the setup command below): http://localhost:8888, admin at http://localhost:8888/wp-admin
+
+```bash
+# one-time WordPress setup: installs WordPress and plugins, creates pages, rooms, offers, articles and menus
+docker compose run --rm wpcli sh /scripts/setup.sh
+```
 
 ## 7. Environment configuration
 Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.

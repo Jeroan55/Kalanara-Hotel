@@ -1,0 +1,14 @@
+/*
+Theme Name:        Kalanara
+Theme URI:         https://example.com/kalanara
+Description:       Custom theme for Kalanara City Hotel, a fictional boutique hotel (portfolio project). Built from the static HTML/CSS prototype. Requires the Kalanara Core plugin for rooms and booking.
+Version:           1.0.0
+Requires at least: 6.5
+Requires PHP:      8.1
+Author:            Kalanara portfolio project
+License:           GPL-2.0-or-later
+Text Domain:       kalanara
+
+The real styles live in assets/css/ (same files as the prototype, plus wp.css
+for WordPress-specific markup). WordPress only reads this header.
+*/

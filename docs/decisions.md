@@ -49,3 +49,13 @@ Short records of decisions that shape the architecture. Each one states the cont
 ### ADR-010: Windows development with Docker and LF line endings
 - **Decision:** All services run in Docker Desktop. `.gitattributes` forces LF line endings.
 - **Reason:** Files with Windows CRLF endings break shell scripts and entrypoints inside Linux containers.
+
+### ADR-011: Classic PHP theme + Gutenberg content + a functionality plugin
+- **Decision:** The `kalanara` theme is a classic theme. Its PHP templates were converted from the HTML prototype, and `theme.json` gives the block editor the brand palette and fonts. Page content is built in Gutenberg from core blocks that carry the prototype's CSS classes. Dynamic parts (room cards, offers, booking widgets) are shortcodes from the `kalanara-core` plugin.
+- **Alternatives:** A full-site-editing block theme is more modern, but needs block-markup templates and offers less control over the booking pages. A page builder adds a heavy dependency.
+- **Why:** The prototype markup is reused almost unchanged, it's the most common setup at agencies and hotels, and functionality survives a theme change because it lives in the plugin.
+
+### ADR-012: Room facts come from the API, not WordPress fields
+- **Decision:** WordPress Room posts hold marketing content only. Price, capacity, beds, size and amenities are fetched from the API and cached for 5 minutes.
+- **Why:** There's one source of truth. A price changed in the staff dashboard can't disagree with the website.
+- **Trade-off:** Room pages depend on the API for those facts. They still render without them, and the failure is cached briefly.

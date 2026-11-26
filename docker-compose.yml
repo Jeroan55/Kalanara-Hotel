@@ -3,7 +3,7 @@
 #
 # Values like ${POSTGRES_DB} come from the .env file next to this file.
 # Start:  docker compose up --build      Stop:  docker compose down
-# More services (WordPress, MariaDB, Caddy) are added in later phases.
+# Caddy (reverse proxy + HTTPS) is added in Phase 8.
 
 name: kalanara
 
@@ -49,5 +49,74 @@ services:
       WATCHFILES_FORCE_POLLING: "true"
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
+  # ---------------- WordPress (Phase 6) ----------------
+  wp-db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${WORDPRESS_DB_NAME}
+      MARIADB_USER: ${WORDPRESS_DB_USER}
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - wpdb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      wp-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8888:80"   # http://localhost:8888
+    environment: &wp-env
+      WORDPRESS_DB_HOST: wp-db
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      # Browsers call the API here (public address)...
+      KALANARA_API_PUBLIC: ${KALANARA_API_PUBLIC:-http://localhost:8000/api}
+      # ...while WordPress's PHP calls it inside Docker's network
+      KALANARA_API_INTERNAL: http://api:8000/api
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);        // no code editing from wp-admin
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_POST_REVISIONS', 10);
+    volumes: &wp-volumes
+      - wp_data:/var/www/html
+      # Our own code is mounted from the repository (edits show up immediately)
+      - ./wordpress/themes/kalanara:/var/www/html/wp-content/themes/kalanara
+      - ./wordpress/plugins/kalanara-core:/var/www/html/wp-content/plugins/kalanara-core
+
+  # WP-CLI: WordPress's command-line tool. Only runs when called:
+  #   docker compose run --rm wpcli sh /scripts/setup.sh
+  wpcli:
+    image: wordpress:cli-php8.3
+    profiles: ["tools"]
+    user: "33:33"   # same user id as the web server (www-data), so file permissions match
+    depends_on:
+      wp-db:
+        condition: service_healthy
+    environment:
+      <<: *wp-env
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      WP_SITE_URL: ${WP_SITE_URL:-http://localhost:8888}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-}
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/themes/kalanara:/var/www/html/wp-content/themes/kalanara
+      - ./wordpress/plugins/kalanara-core:/var/www/html/wp-content/plugins/kalanara-core
+      - ./wordpress/content:/content:ro
+      - ./wordpress/scripts:/scripts:ro
+
 volumes:
   pgdata:
+  wpdb:
+  wp_data:

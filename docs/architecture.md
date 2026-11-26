@@ -89,3 +89,30 @@ kalanara-hotel/
 ├── .env.example
 └── README.md
 ```
+
+## How WordPress and the reservation system communicate
+
+```mermaid
+sequenceDiagram
+    participant B as Visitor's browser
+    participant WP as WordPress (PHP)
+    participant API as FastAPI
+    B->>WP: GET /rooms/deluxe-room/
+    WP->>API: GET http://api:8000/api/rooms  (server-side, cached 5 min)
+    API-->>WP: price, capacity, beds, size, amenities
+    WP-->>B: HTML page = WordPress content + live facts
+    B->>API: GET /api/availability?...  (JavaScript, live)
+    B->>API: POST /api/reservations      (JavaScript)
+```
+
+| What | Owner | How the other side gets it |
+|---|---|---|
+| Room descriptions, photos, highlights, outlook | WordPress (Room posts) | Rendered by the theme; also `GET /wp-json/wp/v2/rooms` |
+| Price, capacity, beds, size, amenities | API (staff dashboard) | WordPress calls `GET /api/rooms` server-side, cached for 5 minutes (`kalanara-core/includes/api-client.php`) |
+| Availability and bookings | API | The visitor's browser calls the API directly with JavaScript (no caching: always live) |
+| Pages, articles, offers, menus, contact details | WordPress | Not needed by the API |
+
+- **Link between them:** the Room post's *Booking system* box stores the API room type slug (e.g. `deluxe-room`).
+- **If the API is down:** room pages still render, without prices, and the failure is remembered for 60 seconds, so pages don't wait on a dead API. The booking widgets show a clear message.
+- **After changing a price** in the staff dashboard, the website shows it within 5 minutes, or immediately via **Refresh booking data** in the WordPress admin bar.
+- **Two addresses for one API:** PHP uses Docker's internal address (`KALANARA_API_INTERNAL`, `http://api:8000/api`); browsers use the public one (`KALANARA_API_PUBLIC`).
